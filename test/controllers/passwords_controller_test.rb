@@ -84,6 +84,24 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_notice "Password can't be blank"
   end
 
+  test "a password that isn't text changes nothing and the link still works" do
+    @user.sessions.create!
+    token = @user.password_reset_token
+
+    # Without a password, Rails wraps the JSON under the controller's name, which is also "password"
+    [ [ { password: [ "x" ] } ], [ { password: { a: "b" } } ], [ { password: 5 }, :json ], [ { password: true }, :json ], [ {}, :json ] ].each do |params, format|
+      put password_path, params: params.merge(token: token), as: format
+      assert_redirected_to edit_password_path(token: token), params.inspect
+      assert_equal "Password can't be blank.", flash[:alert], params.inspect
+      assert_not_empty @user.sessions.reload, params.inspect
+      assert @user.reload.authenticate(FIXTURE_PASSWORD), params.inspect
+    end
+
+    put password_path, params: { token: token, password: "a-brand-new-passphrase", password_confirmation: "a-brand-new-passphrase" }
+    assert_redirected_to new_session_path
+    assert @user.reload.authenticate("a-brand-new-passphrase")
+  end
+
   test "update signs out every session and the link only works once" do
     @user.sessions.create!
     token = @user.password_reset_token

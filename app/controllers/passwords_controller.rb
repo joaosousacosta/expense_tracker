@@ -21,8 +21,8 @@ class PasswordsController < ApplicationController
   end
 
   def update
-    # has_secure_password ignores a blank password, so update would "succeed" without changing it
-    if params[:password].blank?
+    # has_secure_password ignores a blank password and permit drops a list or a hash, so update would "succeed" without changing it
+    if !params[:password].is_a?(String) || params[:password].blank?
       redirect_to edit_password_path(token: params[:token]), alert: "Password can't be blank."
     elsif reset_password
       redirect_to new_session_path, notice: "Password has been reset."
