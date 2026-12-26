@@ -113,6 +113,12 @@ class ImportTest < ActiveSupport::TestCase
     Statement::Table.define_singleton_method(:parse, original)
   end
 
+  test "a short statement below a long introduction keeps every record" do
+    import = upload("Bank;X\nOwner;Y\nIBAN;Z\nBranch;W\nDate;Text;Amount\n02/03/2026;Shop;-5,00\n")
+    assert_equal [ 4, 1, 6 ], [ import.header_row, import.row_count, import.rows.count ]
+    assert_equal ";", import.delimiter
+  end
+
   test "too many columns, bad CSV and bad widths are refused with fixed messages" do
     assert_match "columns", reason((1..31).to_a.join(",") + "\n" + (1..31).to_a.join(",") + "\n")
     secret = "SECRET-DESCRIPTION"

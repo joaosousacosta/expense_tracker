@@ -63,6 +63,21 @@ class ImportsTest < ApplicationSystemTestCase
     end
   end
 
+  test "a short statement below a longer introduction can be mapped" do
+    with_csv("Bank;Example\nOwner;Test\nBranch;Lisbon\nCurrency;EUR\nDate;Description;Amount\n02/03/2026;Coffee;-3,50\n03/03/2026;Lunch;-9,00\n") do |path|
+      click_on "Upload a statement"
+      attach_file "CSV file", path
+      click_on "Upload"
+      assert_equal "Row 5: Date, Description, Amount", find_field("Header row").find("option[selected]").text
+
+      click_on "Show preview"
+
+      assert_text "Mapping saved."
+      assert_selector "#preview tbody tr", count: 2
+      assert_selector "#preview tbody tr", text: "Coffee"
+    end
+  end
+
   test "a refused file explains why and keeps nothing" do
     with_csv("a,b,c\n1,2\n") do |path|
       click_on "Upload a statement"

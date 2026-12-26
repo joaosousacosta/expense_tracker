@@ -23,6 +23,14 @@ module Statement
       negative && value.nonzero? ? -value : value
     end
 
+    # Whether any format reads it, without raising for each cell that isn't an amount
+    def self.readable?(text)
+      _, body = split(text)
+      PATTERNS.each_value.any? { |pattern| pattern.match?(body) }
+    rescue Error
+      false
+    end
+
     # Which format the values prove, or nil when they prove none or contradict each other.
     def self.guess_format(values)
       proofs = Array(values).filter_map { |value| proof(value) }.uniq

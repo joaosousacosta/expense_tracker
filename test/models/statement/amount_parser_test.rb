@@ -1,6 +1,13 @@
 require "test_helper"
 
 class Statement::AmountParserTest < ActiveSupport::TestCase
+  test "readable? agrees with parse in either format" do
+    [ "12,50", "12.50", "1.234,56", "(1,234.56)", "12,50-", "-€5", "7", "1,000", "", "-", "x", "1x", "-5-", "1.2.3", "02/03/2026", nil ].each do |text|
+      parsed = %i[eu us].any? { |format| Statement::AmountParser.parse(text, format: format) rescue false }
+      assert_equal parsed, Statement::AmountParser.readable?(text), text.inspect
+    end
+  end
+
   def eu(text) = Statement::AmountParser.parse(text, format: :eu)
   def us(text) = Statement::AmountParser.parse(text, format: :us)
 
