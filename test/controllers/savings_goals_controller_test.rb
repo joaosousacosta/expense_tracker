@@ -53,6 +53,16 @@ class SavingsGoalsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Target date must be less than or equal to", response.body
   end
 
+  test "a target date that doesn't exist is refused and the saved one stays" do
+    @goal.update!(target_date: 1.year.from_now.to_date)
+
+    assert_no_changes -> { @goal.reload.attributes } do
+      patch savings_goal_url(@goal), params: { savings_goal: { name: "Long holiday", target_date: "2027-02-30" } }
+    end
+    assert_response :unprocessable_content
+    assert_match "Target date is not a valid date", response.body
+  end
+
   test "updates and deletes a goal" do
     patch savings_goal_url(@goal), params: { savings_goal: { name: "Long holiday" } }
     assert_redirected_to savings_goal_url(@goal)

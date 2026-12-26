@@ -23,6 +23,28 @@ class SavingsGoalTest < ActiveSupport::TestCase
     assert @goal.reload.update(name: "Beach holiday")
   end
 
+  test "a target date that doesn't exist is refused, with or without one saved" do
+    [ nil, Date.current + 1 ].each do |saved|
+      @goal.update!(target_date: saved)
+
+      [ "2027-02-30", "2027-13-01", "soon" ].each do |typed|
+        assert_not @goal.update(target_date: typed), "#{typed} over #{saved.inspect}"
+        assert_equal [ "is not a valid date" ], @goal.errors[:target_date]
+        @goal.reload
+        saved ? assert_equal(saved, @goal.target_date) : assert_nil(@goal.target_date)
+      end
+    end
+    assert_not SavingsGoal.new(user: users(:one), name: "Laptop", target_amount: 1200, target_date: "2027-02-30").valid?
+  end
+
+  test "a blank target date clears the saved one" do
+    [ "", "  ", nil ].each do |blank|
+      @goal.update!(target_date: Date.current + 1)
+      @goal.update!(target_date: blank)
+      assert_nil @goal.reload.target_date, blank.inspect
+    end
+  end
+
   test "the starting amount can't be lowered below what was withdrawn" do
     @goal.contributions.create!(withdrawal: true, amount: 120, date: Date.current)
 

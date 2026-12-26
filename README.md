@@ -159,7 +159,7 @@ An hourly job posts everything that is due, catching up on days when the app was
 - Every amount field accepts `12.50` and `12,50`. `1,000` is rejected, because the comma could be a decimal or a thousands separator.
 - More than two decimals (`12.345`, `0.001`) are refused, not rounded, so what is saved is what was typed. An amount saved before this rule doesn't stop the rest of its record from being edited.
 - SQLite doesn't enforce a column's precision, so every amount has an upper limit in the model.
-- Entries and the start of recurring entries take dates from 1970 to the end of next year, the same as imported statements, so a year typed as `0026` is refused. Deposits and withdrawals can't be dated before 1970 or in the future, and a goal's target date can be up to 100 years away. As with amounts, a date saved before this rule can stay as it is.
+- Entries and the start of recurring entries take dates from 1970 to the end of next year, the same as imported statements, so a year typed as `0026` is refused. Deposits and withdrawals can't be dated before 1970 or in the future, and a goal's target date can be up to 100 years away. A target date that doesn't exist, such as 30 February, is refused instead of being read as blank, which would clear the saved one. As with amounts, a date saved before this rule can stay as it is.
 - CSV exports put a `'` before descriptions and category names that start with a character a spreadsheet would run as a formula.
 
 ## Security
@@ -272,7 +272,7 @@ Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes t
 
 ## Known limitations
 
-- "Today" is in UTC, so around midnight an entry can count for the day before or after.
+- "Today" is in UTC, so around midnight an entry can count for the day before or after. Where the clock is ahead of UTC, a deposit or withdrawal dated today is refused as being in the future until UTC reaches the same day: in mainland Portugal, from midnight to 1 am in summer time.
 - Amounts are in euros only.
 - Twelve colours can't all be easy to tell apart, above all for colour-blind readers, and nothing can be promised about colours people choose. That is why the chart comes with a list of names and amounts. From the 13th category on, the suggested colours repeat.
 
