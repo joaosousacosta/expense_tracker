@@ -1,7 +1,7 @@
 <tr id="<%= dom_id row.record %>" class="<%= "text-ink-400" if row.status == :skipped %>">
   <td class="px-4 py-2"><%= row.number %></td>
   <td class="px-4 py-2 whitespace-nowrap"><%= row.date %></td>
-  <td class="px-4 py-2"><%= truncate(row.description, length: 60) %></td>
+  <td class="px-4 py-2"><span class="block min-w-48 wrap-anywhere"><%= truncate(row.description, length: 60) %></span></td>
   <td class="px-4 py-2 text-right"><%= row.amount && number_with_precision(row.amount, precision: 2) %></td>
   <td class="px-4 py-2"><%= row.kind %></td>
   <td class="px-4 py-2">
@@ -42,14 +42,16 @@
   </td>
   <td class="px-4 py-2 whitespace-nowrap">
     <div class="flex items-center gap-3">
-      <%= button_to row.status == :skipped ? "Include" : "Skip", import_row_path(import, row.record, position), method: :patch,
-            params: { row: { skipped: row.status != :skipped } }, class: "underline cursor-pointer" %>
+      <% skip = row.status == :skipped ? "Include" : "Skip" %>
+      <%= button_to skip, import_row_path(import, row.record, position), method: :patch,
+            params: { row: { skipped: row.status != :skipped } }, aria: { label: "#{skip} row #{row.number}" }, class: "underline cursor-pointer" %>
       <% if row.flag && row.status != :skipped %>
         <% included = row.record.included_flag == row.flag.to_s %>
-        <%= button_to included ? "Leave out" : "Include anyway", import_row_path(import, row.record, position), method: :patch,
-              params: { row: { included_flag: included ? "" : row.flag } }, class: "underline cursor-pointer" %>
+        <% include_label = included ? "Leave out" : "Include anyway" %>
+        <%= button_to include_label, import_row_path(import, row.record, position), method: :patch,
+              params: { row: { included_flag: included ? "" : row.flag } }, aria: { label: "#{include_label} row #{row.number}" }, class: "underline cursor-pointer" %>
       <% end %>
-      <%= link_to "Edit", edit_import_row_path(import, row.record, position), class: "underline" %>
+      <%= link_to "Edit", edit_import_row_path(import, row.record, position), aria: { label: "Edit row #{row.number}" }, class: "underline" %>
     </div>
   </td>
 </tr>

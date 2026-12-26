@@ -83,6 +83,21 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     end
   end
 
+  test "a long description without spaces wraps in the preview, without squeezing the short ones" do
+    Tempfile.create([ "statement", ".csv" ]) do |file|
+      file.write("Date,Description,Amount\n2026-12-01,#{"TRANSFERREFERENCE" * 4},-2.50\n2026-12-02,Coffee at the corner,-3.00\n")
+      file.close
+      visit new_import_url
+      attach_file "CSV file", file.path
+      click_on "Upload"
+      click_on "Show preview"
+      resize_to 390
+      long, short = all("#preview tbody td:nth-child(3) > span", count: 2).to_a
+      assert_operator long.rect.width, :<, 250, "the long description widens the table"
+      assert_operator short.rect.height, :<, 30, "the short description is squeezed"
+    end
+  end
+
   test "a long email address wraps on the page of the sign-in link" do
     users(:one).reload.update!(email_address: "#{"longmailbox" * 5}@example.com")
     visit sign_in_link_url(token: users(:one).generate_token_for(:email_sign_in))

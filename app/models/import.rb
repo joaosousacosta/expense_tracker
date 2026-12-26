@@ -31,6 +31,7 @@ class Import < ApplicationRecord
       check_lines(data)
       table = Statement::Table.parse(Statement::Decoder.call(data))
       raise Statement::Error, "The file has more than #{MAX_COLUMNS} columns." if table.records.any? { |cells| cells.size > MAX_COLUMNS }
+      raise Statement::Error, "The statement has no rows below the header." if table.rows.empty?
 
       transaction do
         # Two uploads at once can't both pass the cap: SQLite has no row locks, but Rails starts write
@@ -94,7 +95,8 @@ class Import < ApplicationRecord
     Preview.new(self, rules: user.categorization_rules.ordered.includes(:category).to_a, categories: user.categories.to_a)
   end
 
-  def records = @records ||= rows.map(&:cells)
+  # An import always has rows, unless it was confirmed, discarded or purged after it was loaded
+  def records = @records ||= rows.map(&:cells).presence || raise(ActiveRecord::RecordNotFound)
 
   # The rows below the header: the preamble and the header line are never entries
   def data_rows = rows.where(position: (header_row + 1)..)
@@ -129,7 +131,7 @@ class Import < ApplicationRecord
   # The stored rows are re-read with another header row; the mapping starts over from the guess.
   def change_header_row(row)
     new_table = Statement::Table.from_records(records, delimiter: delimiter, header_row: row) if row.is_a?(Integer)
-    return errors.add(:header_row, "is not a valid header row for this file") && false unless new_table
+    return errors.add(:header_row, "is not a valid header row for this file") && false if new_table.nil? || new_table.rows.empty?
 
     with_live_lock do
       use_header(new_table)

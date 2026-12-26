@@ -185,7 +185,7 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     get import_path(import)
 
     assert_select "#import_header_row option[selected]", text: /\ARow 13: Date, Description, Amount/
-    assert_equal (12..25).map(&:to_s), css_select("#import_header_row option").map { _1["value"] }, "only lines that can be a header"
+    assert_equal (12..24).map(&:to_s), css_select("#import_header_row option").map { _1["value"] }, "only lines that can be a header"
 
     patch import_path(import), params: mapping(header_row: css_select("#import_header_row option[selected]").first["value"])
     assert import.reload.mapped?
@@ -202,6 +202,53 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#import_header_row option", count: 30
     assert_select "#import_header_row option[value='0']", { count: 1 }, "an earlier line can still be chosen"
     assert_select "#import_header_row option[selected]", text: /\ARow 30: Date/
+  end
+
+  test "the last line is not offered as the header, and a hand-made request can't choose it" do
+    import = create_import
+    get import_path(import)
+    assert_equal %w[0 1 2], css_select("#import_header_row option").map { _1["value"] }
+
+    patch import_path(import), params: mapping(header_row: 3)
+    assert_response :unprocessable_content
+    assert_select "#error_explanation", text: /is not a valid header row/
+    assert_equal [ 0, 3 ], [ import.reload.header_row, import.row_count ]
+  end
+
+  test "an import already stored with no rows below its header still opens" do
+    import = create_import
+    import.update!(header_row: 3, row_count: 0)
+    get import_path(import)
+    assert_response :success
+    assert_select "#import_header_row option[selected]", text: /\ARow 4: /
+
+    import.update!(date_column: 0, description_column: 1, amount_column: 2, number_format: "us", mapped_at: Time.current)
+    get import_path(import)
+    assert_response :success
+    assert_select "#preview_summary", text: /0 ready/
+  end
+
+  test "an import that goes away while its page is loading is a 404" do
+    changes = { "confirmed or purged" => ->(import) { Import.find(import.id).purge! }, "discarded" => ->(import) { Import.find(import.id).destroy! } }
+    changes.each do |name, change|
+      [ true, false ].each do |mapped|
+        import = create_import
+        patch import_path(import), params: mapping if mapped
+
+        after_calling(ImportsController, :set_import, -> { change.call(import) }) { get import_path(import) }
+        assert_response :not_found, "#{name}, mapped: #{mapped}"
+      end
+    end
+  end
+
+  test "an import that goes away while its columns are being saved is a 404" do
+    import = create_import
+    after_calling(ImportsController, :set_import, -> { Import.find(import.id).destroy! }) { patch import_path(import), params: mapping(header_row: 1) }
+    assert_response :not_found
+
+    import = create_import
+    after_calling(Import, :update_mapping, -> { Import.find(import.id).destroy! }) { patch import_path(import), params: mapping(date_column: 9) }
+    assert_response :not_found
   end
 
   test "the current header row is offered even when it is past the others" do
@@ -313,6 +360,8 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#preview tbody tr:nth-child(1) option[selected]", text: "Rule: Food"
     assert_select "#preview tbody tr button", text: "Skip", count: 3
     assert_select "#preview tbody tr a", text: "Edit", count: 3
+    assert_select "#preview tbody tr:nth-child(2) button[aria-label='Skip row 2']", text: "Skip"
+    assert_select "#preview tbody tr:nth-child(2) a[aria-label='Edit row 2']", text: "Edit"
     assert_select "form[action=?]", import_bulk_category_path(import)
     assert_select "form[action=?]", import_confirmation_path(import) do
       assert_select "input[name=digest][value=?]", Import.find(import.id).preview.digest
@@ -376,11 +425,16 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#preview tbody tr:nth-child(1)", text: /Already imported/
     assert_select "#preview tbody tr:nth-child(2)", text: /Maybe posted by a recurring entry/
     assert_select "#preview tbody tr button", text: "Include anyway", count: 2
+    assert_select "#preview tbody tr:nth-child(2) button[aria-label='Include anyway row 2']"
 
     import.rows.second.update!(included_flag: "duplicate")
     get import_path(import)
     assert_select "#preview tbody tr:nth-child(1)", text: /Already imported/
-    assert_select "#preview tbody tr:nth-child(1) button", text: "Leave out"
+    assert_select "#preview tbody tr:nth-child(1) button[aria-label='Leave out row 1']", text: "Leave out"
+
+    import.rows.second.update!(skipped: true)
+    get import_path(import)
+    assert_select "#preview tbody tr:nth-child(1) button[aria-label='Include row 1']", text: "Include"
   end
   test "an included row that still needs a category keeps saying why it was flagged" do
     recurring_entries(:gym).entries.create!(category: categories(:food), amount: 19.99, description: "Gym", date: Date.new(2026, 3, 10), recurring_on: Date.new(2026, 3, 10))
@@ -412,4 +466,15 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#preview tbody tr:nth-child(1)", text: /Needs a category.*Maybe already recorded.*2026-03-10/m
     assert_select "#preview tbody tr:nth-child(1) button", text: "Leave out"
   end
+
+  private
+    # Forces something to happen in the middle of a request
+    def after_calling(owner, name, action)
+      original, hidden = owner.instance_method(name), owner.private_method_defined?(name)
+      owner.define_method(name) { |*args| original.bind_call(self, *args).tap { action.call } }
+      yield
+    ensure
+      owner.define_method(name, original)
+      owner.send(:private, name) if hidden
+    end
 end

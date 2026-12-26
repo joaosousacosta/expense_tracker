@@ -26,7 +26,7 @@ After confirming, the statement's rows are deleted. One that is never confirmed 
 
 ## Finding the header
 
-The separator is the one that gives the most lines with a date and an amount. The header is the first line with the usual number of columns, or another one chosen from the first 30 lines that fit, counted from the first one with as many columns as the data. Empty lines are not counted.
+The separator is the one that gives the most lines with a date and an amount. The header is the first line with the usual number of columns, or another one chosen from the first 30 lines that fit, counted from the first one with as many columns as the data. Empty lines are not counted. The header needs at least one line below it: the last line can't be chosen, and a file with nothing below its header is refused.
 
 When the introduction is longer than the data, the usual number of columns is the introduction's. The header is then the first line of the last block of lines with the same number of columns. The file is refused if:
 

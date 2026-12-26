@@ -56,8 +56,9 @@ class ImportsController < ApplicationController
       params.expect(import: [ :header_row, :number_format, *Import::COLUMN_FIELDS ])
     end
 
-    # Only a saved, valid mapping gets a preview
+    # Only a saved, valid mapping gets a preview. The rows are read first, so an import that has just gone away is a 404.
     def load_preview
+      @import.records
       return unless @import.mapped? && @import.errors.empty?
 
       @preview = @import.preview

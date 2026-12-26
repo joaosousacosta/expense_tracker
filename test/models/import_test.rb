@@ -243,6 +243,12 @@ class ImportTest < ActiveSupport::TestCase
     assert_equal import.signature, Import.signature_for(%w[Date Description Amount])
   end
 
+  test "a file with nothing below its header is refused" do
+    [ "Date,Description,Amount\n", "a,b\n1,2,3\n", "Info\nMore,info\nDate,Description,Amount\n" ].each do |content|
+      assert_equal "The statement has no rows below the header.", reason(content), content.inspect
+    end
+  end
+
   test "an impossible header row is refused and nothing changes" do
     import = upload("Date,Description,Amount\n2026-03-02,A,1.00\n")
     [ 9, -1, "1" ].each { |row| assert_not import.change_header_row(row), row.inspect }

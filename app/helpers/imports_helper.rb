@@ -16,7 +16,8 @@ module ImportsHelper
 
   def import_header_row_options(import)
     first = Statement::Table.first_header_row(import.records)
-    rows = (first...import.records.size).first(HEADER_ROW_CHOICES) | [ import.header_row ]
+    last = import.records.size - 1
+    rows = (first...last).first(HEADER_ROW_CHOICES) | [ import.header_row ]
     rows.map { |index| [ "Row #{index + 1}: #{import.records[index].join(', ').truncate(70)}", index ] }
   end
 
