@@ -52,6 +52,8 @@ class EntriesController < ApplicationController
   def update
     respond_to do |format|
       if @entry.update(entry_params)
+        # Only for the list's rows: the full page's form accepts streams too, and has to redirect
+        format.turbo_stream if turbo_frame_request? && !in_listed_month?
         format.html do
           if turbo_frame_request?
             render @entry
@@ -87,5 +89,9 @@ class EntriesController < ApplicationController
     # Use callbacks to share common setup or constraints between actions.
     def set_entry
       @entry = Current.user.entries.find(params.expect(:id))
+    end
+
+    def in_listed_month?
+      Current.user.entries.in_month(month_param).exists?(@entry.id)
     end
 end

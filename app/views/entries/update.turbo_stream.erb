@@ -1,0 +1,8 @@
+<%# The entry's new date took it out of the month on screen %>
+<%= turbo_stream_action_tag :clear_cache %>
+<%= turbo_stream.remove @entry %>
+<%= turbo_stream.update "entry_moved" do %>
+  <p class="py-2 px-3 bg-good-50 mt-6 text-good-700 font-medium rounded-md border border-good-600" data-turbo-temporary>
+    Entry moved to <%= link_to @entry.date.strftime("%B %Y"), entries_path(month: @entry.date.strftime("%Y-%m")), class: "underline hover:no-underline" %>.
+  </p>
+<% end %>

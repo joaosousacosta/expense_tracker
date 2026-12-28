@@ -236,6 +236,53 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame##{dom_id(@entry)} #error_explanation"
   end
 
+  test "an entry moved out of the month on screen leaves the list, with a link to where it went" do
+    update_date_in_list @entry, @entry.date << 1, month: month_of(@entry.date)
+
+    assert_response :success
+    assert_equal "text/vnd.turbo-stream.html", response.media_type
+    assert_equal month_of(Date.current << 1), month_of(@entry.reload.date)
+    assert_turbo_stream action: "clear_cache"
+    assert_turbo_stream action: "remove", target: dom_id(@entry)
+    assert_turbo_stream action: "update", target: "entry_moved" do
+      assert_select "a[href=?]", entries_path(month: month_of(@entry.date)), text: @entry.date.strftime("%B %Y")
+    end
+  end
+
+  test "an entry that still belongs in the list keeps its row" do
+    { month_of(@entry.date) => @entry.date.beginning_of_month, nil => @entry.date << 1, "2026-13" => @entry.date << 2 }.each do |month, date|
+      update_date_in_list @entry, date, month: month
+
+      assert_response :success
+      assert_equal "text/html", response.media_type
+      assert_select "turbo-frame##{dom_id(@entry)}", text: /#{date}/
+    end
+  end
+
+  test "the month on screen follows an inline edit through cancelling and errors" do
+    month = month_of(@entry.date)
+    get entries_url(month: month)
+    assert_select "a[href=?]", edit_entry_path(@entry, month: month)
+
+    get edit_entry_url(@entry, month: month), headers: frame_header(@entry)
+    assert_select "input[type=hidden][name=month][value=?]", month
+    assert_select "a[href=?]", entry_path(@entry, month: month), text: "Cancel"
+
+    patch entry_url(@entry), params: { month: month, entry: { amount: -1 } }, headers: stream_header(@entry)
+    assert_response :unprocessable_content
+    assert_select "input[type=hidden][name=month][value=?]", month
+    assert_select "a[href=?]", entry_path(@entry, month: month), text: "Cancel"
+
+    get entry_url(@entry, month: month), headers: frame_header(@entry)
+    assert_select "a[href=?]", edit_entry_path(@entry, month: month)
+  end
+
+  test "update from the full edit page still redirects even when turbo streams are accepted" do
+    patch entry_url(@entry), params: { month: month_of(@entry.date), entry: { date: @entry.date << 1 } },
+          headers: { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+    assert_redirected_to entry_url(@entry)
+  end
+
   test "destroy inside the entry's frame removes the row with a turbo stream" do
     assert_difference("Entry.count", -1) do
       delete entry_url(@entry), headers: frame_header(@entry).merge("Accept" => "text/vnd.turbo-stream.html, text/html")
@@ -278,4 +325,15 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
     def frame_header(entry)
       { "Turbo-Frame" => dom_id(entry) }
     end
+
+    # What Turbo sends when a form inside a frame is submitted
+    def stream_header(entry)
+      frame_header(entry).merge("Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml")
+    end
+
+    def update_date_in_list(entry, date, month:)
+      patch entry_url(entry), params: { month: month, entry: { date: date } }.compact, headers: stream_header(entry)
+    end
+
+    def month_of(date) = date.strftime("%Y-%m")
 end

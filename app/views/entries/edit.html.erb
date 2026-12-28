@@ -6,8 +6,8 @@
   <%# Only the list's inline edit gets a frame: inside one, Turbo would submit the full page's form as a frame request too %>
   <% if turbo_frame_request? %>
     <%= turbo_frame_tag @entry, class: "block py-5" do %>
-      <%= render "form", entry: @entry %>
-      <%= link_to "Cancel", entry_path(@entry), class: "ml-2 sm:ml-0 text-sm text-ink-600 underline hover:no-underline" %>
+      <%= render "form", entry: @entry, month: month_param %>
+      <%= link_to "Cancel", entry_path(@entry, month: month_param), class: "ml-2 sm:ml-0 text-sm text-ink-600 underline hover:no-underline" %>
     <% end %>
   <% else %>
     <%= render "form", entry: @entry %>
