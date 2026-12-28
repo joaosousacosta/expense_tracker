@@ -196,7 +196,48 @@ class ImportsTest < ApplicationSystemTestCase
     assert_equal 2, Entry.where(description: "CAFE CENTRAL").count
   end
 
+  test "a change to a row keeps the scroll and the hint, after Previous page and when the last page empties" do
+    with_csv("Date,Description,Amount\n" + (1..101).map { |i| "2026-03-02,Kiosk #{i},-1.00\n" }.join) do |path|
+      click_on "Upload a statement"
+      attach_file "CSV file", path
+      click_on "Upload"
+    end
+    click_on "Show preview"
+    click_on "Next page"
+    assert_text "page 2 of 2"
+    click_on "Previous page"
+    assert_text "page 1 of 2"
+    assert_keeps_position { skip_row 60 }
+
+    find("button[aria-label='Include row 60']").click
+    assert_selector "button[aria-label='Skip row 60']"
+    click_on "Only rows with problems"
+    assert_text "Show all rows"
+    click_on "Next page"
+    assert_text "page 2 of 2"
+    skip_row 101
+    assert_text "showing 100 of 100"
+    assert_keeps_position { skip_row 60 }
+  end
+
   private
+    def skip_row(number)
+      find("button[aria-label='Skip row #{number}']").click
+      assert_no_selector "button[aria-label='Skip row #{number}']"
+    end
+
+    # With the hint open and a row in the middle of the table on screen
+    def assert_keeps_position
+      find("summary[aria-label='Help: Preview']").click unless has_selector?("#hint_preview", wait: 0)
+      scroll_to find("#preview tbody tr:nth-child(60)"), align: :center
+      before = evaluate_script("scrollY")
+      assert_operator before, :>, 500
+
+      yield
+      assert_selector "#hint_preview"
+      assert_in_delta before, evaluate_script("scrollY"), 200
+    end
+
     def with_csv(content)
       Tempfile.create([ "statement", ".csv" ]) do |file|
         file.write(content)

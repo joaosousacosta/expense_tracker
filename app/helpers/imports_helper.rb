@@ -7,6 +7,11 @@ module ImportsHelper
 
   HEADER_ROW_CHOICES = 30
 
+  # Taken from the address as it is: Turbo only keeps the scroll and the open hint when a change redirects to that same address
+  def preview_position
+    { page: params[:page].to_s[/\A\d{1,4}\z/], only: params[:only].presence_in(%w[ problems ]) }.compact
+  end
+
   def import_flag_label(flag) = IMPORT_FLAGS.fetch(flag)
 
   # The header cells are the statement's text: they are only ever output through ERB (escaped).

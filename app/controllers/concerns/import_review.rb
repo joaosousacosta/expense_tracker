@@ -4,7 +4,6 @@ module ImportReview
 
   included do
     before_action :set_import
-    helper_method :preview_position
   end
 
   private
@@ -21,12 +20,7 @@ module ImportReview
       end
     end
 
-    # Where the user was in the preview, so an action on a row doesn't send them back to the first page
-    def preview_position
-      { page: params[:page].to_s[/\A\d{1,4}\z/], only: (params[:only] if params[:only] == "problems") }.compact
-    end
-
     def back_to_preview(**flash)
-      redirect_to import_path(@import, preview_position), status: :see_other, **flash
+      redirect_to import_path(@import, helpers.preview_position), status: :see_other, **flash
     end
 end

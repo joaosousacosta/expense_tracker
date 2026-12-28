@@ -386,6 +386,21 @@ class ImportsControllerTest < ActionDispatch::IntegrationTest
       assert_select "#preview tbody tr:first-child td:first-child", text: first
     end
   end
+
+  # Turbo only refreshes in place when a change redirects to the address the browser is on
+  test "the rows send back the page in the address, also when it is the first or no longer exists" do
+    import = create_import("Date,Description,Amount\n" + (1..101).map { |i| "2026-03-02,Kiosk #{i},-1.00\n" }.join)
+    patch import_path(import), params: mapping
+
+    { {} => 1, { page: 1 } => 1, { page: 1, only: "problems" } => 1, { page: 9, only: "problems" } => 101 }.each do |position, number|
+      get import_path(import, position)
+      row = import.rows.find_by!(position: number)
+      assert_select "#preview form[action=?]", import_row_path(import, row, position), { minimum: 1 }, position.inspect
+      assert_select "#preview a[href=?]", edit_import_row_path(import, row, position), { count: 1 }, position.inspect
+      assert_select "#preview form[action=?]", import_bulk_category_path(import, position), { count: 1 }, position.inspect
+    end
+  end
+
   test "a chosen category that no longer matches the row's sign stays selected, so it can be cleared" do
     import = create_import
     patch import_path(import), params: mapping

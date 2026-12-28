@@ -1,6 +1,6 @@
 <% counts = preview.counts %>
 <% only = ("problems" if @problems_only) %>
-<% position = { page: (@page if @page > 1), only: only }.compact %>
+<% position = preview_position %>
 <section id="preview" class="mt-6">
   <%= render layout: "shared/hintable" do %>
     <div class="flex items-center gap-1">
