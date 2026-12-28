@@ -76,11 +76,19 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
     assert_equal "This entry has no receipt.", flash[:alert]
   end
 
-  test "a file missing from storage is not found" do
+  test "a file missing from storage goes back to the entry and says what to do" do
     receipt = attach_receipt(@entry)
     ActiveStorage::Blob.service.delete(receipt.key)
-    get entry_receipt_url(@entry)
-    assert_response :not_found
+
+    [ entry_receipt_url(@entry), entry_receipt_url(@entry, download: 1) ].each do |url|
+      get url
+      assert_redirected_to entry_url(@entry)
+      assert_nil response.headers["Content-Disposition"]
+      follow_redirect!
+      assert_select "#alert", "The receipt's file is missing. Attach it again or remove the receipt."
+      assert_select "button", "Remove receipt"
+      assert_select "input[type=submit][value=?]", "Replace receipt"
+    end
   end
 
   test "shows a small thumbnail of an image" do
@@ -118,6 +126,7 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
     ActiveStorage::Blob.service.delete(receipt.key)
     get thumbnail_entry_receipt_url(@entry)
     assert_response :not_found
+    assert_empty flash
   end
 
   test "without libvips an image is offered without a thumbnail" do

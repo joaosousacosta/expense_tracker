@@ -45,4 +45,26 @@ class ReceiptsTest < ApplicationSystemTestCase
 
     assert_text "Choose a JPEG, PNG, WebP or PDF file."
   end
+
+  test "a receipt whose file is gone is explained on the entry page and can be replaced" do
+    receipt = attach_receipt(entries(:groceries))
+    ActiveStorage::Blob.service.delete(receipt.key)
+    sign_in_through_form(users(:one))
+    visit entry_url(entries(:groceries))
+
+    receipt_window = window_opened_by { click_on "View receipt" }
+    within_window(receipt_window) do
+      assert_selector "#alert", text: "The receipt's file is missing."
+      receipt_window.close
+    end
+
+    click_on "Download"
+    assert_selector "#alert", text: "The receipt's file is missing."
+    assert_selector "h1", text: "Showing entry"
+
+    attach_file "File", file_fixture("receipts/receipt.png")
+    click_on "Replace receipt"
+    assert_text "Receipt attached."
+    assert_no_selector "#alert"
+  end
 end

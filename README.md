@@ -280,7 +280,7 @@ Solid Cache, Solid Cable and Kamal are in the `Gemfile` because Rails includes t
 - "Today" is in UTC, so around midnight an entry can count for the day before or after. Where the clock is ahead of UTC, a deposit or withdrawal dated today is refused as being in the future until UTC reaches the same day: in mainland Portugal, from midnight to 1 am in summer time.
 - Amounts are in euros only.
 - Twelve colours can't all be easy to tell apart, above all for colour-blind readers, and nothing can be promised about colours people choose. That is why the chart comes with a list of names and amounts. From the 13th category on, the suggested colours repeat.
-- Screen readers may not announce a success message that comes with a new page, or an error on the sign in, sign up, password reset and two-factor pages: the message is already there when the page arrives. Repeating the same change in the import preview may be silent too, and so may the list of errors above a form. This was only tried with Windows Narrator, on a test page.
+- Screen readers may not announce a success message that comes with a new page, or an error on the sign in, sign up, password reset and two-factor pages or after opening a receipt: the message is already there when the page arrives. Repeating the same change in the import preview may be silent too, and so may the list of errors above a form. This was only tried with Windows Narrator, on a test page.
 
 ## License
 

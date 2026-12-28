@@ -4,14 +4,13 @@ class ReceiptsController < ApplicationController
   before_action :set_entry
   rate_limit to: 20, within: 10.minutes, only: :create, by: -> { Current.user.id }, with: -> { redirect_to entry_path(@entry), alert: "Try again later." }
 
-  # A missing file, for either of the two actions that send one
-  rescue_from(ActiveStorage::FileNotFoundError) { head :not_found }
-
   def show
     receipt = @entry.receipt
     return redirect_to @entry, alert: "This entry has no receipt." unless receipt.attached?
 
     send_receipt receipt, name: "receipt-#{@entry.date.iso8601}", disposition: params[:download] ? :attachment : :inline
+  rescue ActiveStorage::FileNotFoundError
+    redirect_to @entry, alert: "The receipt's file is missing. Attach it again or remove the receipt."
   end
 
   # Made on the first request and kept with the receipt
@@ -19,6 +18,9 @@ class ReceiptsController < ApplicationController
     return head :not_found unless @entry.receipt_thumbnail?
 
     send_receipt @entry.receipt.variant(:thumbnail).processed.image, name: "receipt-#{@entry.date.iso8601}-thumbnail", disposition: :inline
+  rescue ActiveStorage::FileNotFoundError
+    # Asked for by an <img>, which would use up a message without showing it
+    head :not_found
   end
 
   def create
