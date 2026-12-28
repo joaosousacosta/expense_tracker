@@ -288,6 +288,7 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
       delete entry_url(@entry), headers: frame_header(@entry).merge("Accept" => "text/vnd.turbo-stream.html, text/html")
     end
     assert_response :success
+    assert_equal "clear_cache", css_select("turbo-stream").first["action"]
     assert_turbo_stream action: "remove", target: dom_id(@entry)
   end
 

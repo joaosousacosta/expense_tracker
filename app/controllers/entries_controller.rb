@@ -75,7 +75,7 @@ class EntriesController < ApplicationController
 
     # Only the list's rows sit in a frame, so the show page's delete button still redirects
     if turbo_frame_request?
-      render turbo_stream: turbo_stream.remove(@entry)
+      render turbo_stream: [ helpers.turbo_stream_action_tag(:clear_cache), turbo_stream.remove(@entry) ]
       return
     end
 

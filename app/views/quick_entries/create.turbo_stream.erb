@@ -1,3 +1,4 @@
+<%= turbo_stream_action_tag :clear_cache %>
 <%= turbo_stream.update "flash", partial: "shared/flash" %>
 <%= turbo_stream.replace "dashboard_charts", partial: "dashboard/charts", locals: { dashboard: @dashboard } %>
 <%= turbo_stream.replace "budgets", partial: "dashboard/budgets", locals: { dashboard: @dashboard } %>

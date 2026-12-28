@@ -146,6 +146,7 @@ The two scheduled jobs are the exception to rule 2, because they work for every 
 
 - **Entry list:** each row is a Turbo Frame, so editing, cancelling and deleting replace that row only. The "No entries found" message is always in the page and CSS shows it when no rows are left, so deleting doesn't need to know which month is on screen. Editing does: its links and form carry the month, and an entry whose new date is outside it leaves the list, with a message that links to its new month. A row that stays keeps its place, so the order by date is only right again after a reload. The same URLs still work as full pages.
 - **Quick entry:** it answers with Turbo Streams that replace the charts, budgets, form and message. It has its own `QuickEntriesController` because Turbo accepts streams on every form submission: if `EntriesController#create` could answer with one, the normal form would stop redirecting.
+- **Going back:** Turbo shows a page it kept from before, and forgets those pages after a form answered with HTML, but not after a stream. Every stream that changes entries starts with a `clear_cache` action of our own (`application.js`), so Back asks the server again and doesn't show old totals or rows.
 - **Deleting:** one shared `<dialog>` replaces the browser's confirmation. Its text contains names typed by users, so it is set as text, never as HTML.
 
 ### Recurring entries

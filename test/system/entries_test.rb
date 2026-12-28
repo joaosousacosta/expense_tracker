@@ -174,6 +174,20 @@ class EntriesTest < ApplicationSystemTestCase
     assert_no_text "Entry moved to"
   end
 
+  test "going back to the dashboard after deleting an entry doesn't show it in the totals" do
+    sign_in_through_form(users(:one))
+    assert_selector "#category_totals li", text: "Food"
+    mark_page
+    click_on "Entries"
+    assert_selector "h1", text: "Entries"
+    destroy_entry entries(:groceries)
+
+    go_back
+    assert_selector "h1", text: "Dashboard"
+    assert_no_selector "#category_totals"
+    assert page_not_reloaded?
+  end
+
   test "moving an entry to another month keeps its row when every month is listed" do
     sign_in_through_form(users(:one))
     click_on "Entries"

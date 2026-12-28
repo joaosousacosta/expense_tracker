@@ -14,6 +14,7 @@ class QuickEntriesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :success
+    assert_equal "clear_cache", css_select("turbo-stream").first["action"]
     assert_turbo_stream action: "replace", target: "budgets" do
       assert_select "span", text: /50%/
     end
