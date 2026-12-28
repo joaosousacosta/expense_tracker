@@ -78,6 +78,16 @@ class ImportsTest < ApplicationSystemTestCase
     end
   end
 
+  test "a message in the preview goes into a region that was already on the page" do
+    upload_fixture "tab_us_numbers.csv"
+    execute_script("document.querySelector('#flash[role=status]').alreadyThere = true")
+
+    click_on "Show preview"
+
+    assert_selector "#flash[role=status] #notice", text: "Mapping saved."
+    assert evaluate_script("document.querySelector('#flash').alreadyThere")
+  end
+
   test "a refused file explains why and keeps nothing" do
     with_csv("a,b,c\n1,2\n") do |path|
       click_on "Upload a statement"

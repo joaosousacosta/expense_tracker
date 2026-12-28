@@ -1,6 +1,5 @@
 <% if alert = flash[:alert] %>
-  <p class="py-2 px-3 bg-danger-50 mb-5 text-danger-700 font-medium rounded-md" id="alert" data-turbo-temporary><%= alert %></p>
+  <p class="py-2 px-3 bg-danger-50 mb-5 text-danger-700 font-medium rounded-md" id="alert" role="alert" data-turbo-temporary><%= alert %></p>
 <% end %>
-<% if notice = flash[:notice] %>
-  <p class="py-2 px-3 bg-good-50 mb-5 text-good-700 font-medium rounded-md" id="notice" data-turbo-temporary><%= notice %></p>
-<% end %>
+<%# Always on the page: screen readers only announce what changes inside a region they already know %>
+<div id="flash" role="status"><%= render "shared/notice" %></div>

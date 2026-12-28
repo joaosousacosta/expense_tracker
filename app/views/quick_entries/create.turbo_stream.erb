@@ -1,5 +1,5 @@
 <%= turbo_stream_action_tag :clear_cache %>
-<%= turbo_stream.update "flash", partial: "shared/flash" %>
+<%= turbo_stream.update "flash", partial: "shared/notice" %>
 <%= turbo_stream.replace "dashboard_charts", partial: "dashboard/charts", locals: { dashboard: @dashboard } %>
 <%= turbo_stream.replace "budgets", partial: "dashboard/budgets", locals: { dashboard: @dashboard } %>
 <%= turbo_stream.replace "quick_entry_form", partial: "quick_entries/form", locals: { entry: Entry.new(date: Date.current), month: @dashboard.month } %>

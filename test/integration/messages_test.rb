@@ -27,10 +27,29 @@ class MessagesTest < ActionDispatch::IntegrationTest
     goal.contributions.create!(withdrawal: true, amount: 120, date: Date.current)
     delete savings_goal_contribution_url(goal, savings_contributions(:holiday_first))
     follow_redirect!
-    assert_select "#alert[data-turbo-temporary]", 1
+    assert_select "#alert[role=alert][data-turbo-temporary]", 1
 
     get entry_receipt_url(entries(:groceries))
     follow_redirect!
-    assert_select "#alert[data-turbo-temporary]", 1
+    assert_select "#alert[role=alert][data-turbo-temporary]", 1
+  end
+
+  # Screen readers announce what changes inside a region that was already on the page
+  test "the dashboard and the import have an empty region waiting for a message" do
+    import = Import.from_upload(users(:one), uploaded("Date,Description,Amount\n2026-03-02,Coffee,-3.50\n"))
+
+    [ root_url, import_url(import) ].each do |url|
+      get url
+      assert_select "#flash[role=status]", { count: 1, text: "" }, url
+    end
+  end
+
+  test "an error is announced by itself, not from inside the region for the other messages" do
+    import = Import.from_upload(users(:one), uploaded("Date,Description,Amount\n2026-03-02,Coffee,-3.50\n"))
+    post import_confirmation_url(import)
+    follow_redirect!
+
+    assert_select "#alert[role=alert]", 1
+    assert_select "[role=status] [role=alert]", 0
   end
 end

@@ -27,6 +27,7 @@ class QuickEntriesControllerTest < ActionDispatch::IntegrationTest
     end
     assert_turbo_stream action: "update", target: "flash" do
       assert_select "#notice", text: "Entry was successfully created."
+      assert_select "#flash", 0
     end
   end
 

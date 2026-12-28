@@ -55,6 +55,22 @@ class DashboardTest < ApplicationSystemTestCase
     assert page_not_reloaded?
   end
 
+  test "a quick entry's message goes into a region that was already on the page" do
+    sign_in_through_form(users(:one))
+    execute_script("document.querySelector('#flash[role=status]').alreadyThere = true")
+
+    click_on "Quick entry"
+    within("dialog#quick_entry_dialog") do
+      fill_in "Amount", with: "60"
+      fill_in "Description", with: "Big shop"
+      select "Food", from: "Category"
+      click_on "Add entry"
+    end
+
+    assert_selector "#flash[role=status] #notice", text: "Entry was successfully created."
+    assert evaluate_script("document.querySelector('#flash').alreadyThere")
+  end
+
   test "going back to the list after a quick entry shows the new entry" do
     sign_in_through_form(users(:one))
     mark_page
