@@ -1,7 +1,7 @@
 require "test_helper"
 
 class ErrorPagesTest < ActionDispatch::IntegrationTest
-  PAGES = %w[400 404 406-unsupported-browser 422 500].freeze
+  PAGES = %w[400 404 405 406 406-unsupported-browser 422 500].freeze
 
   test "an address that doesn't exist is a 404 with the app's page, signed in or not" do
     [ "signed out", "signed in" ].each do |state|
@@ -44,6 +44,38 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a format that a page doesn't have is a 406 with the app's page" do
+    without_error_details do
+      get "/session/new.pdf"
+      assert_error_page :not_acceptable, "406"
+
+      [ "application/pdf", "nonsense" ].each do |accept|
+        get "/session/new", headers: { "Accept" => accept }
+        assert_error_page :not_acceptable, "406", accept
+      end
+
+      sign_in_as users(:one)
+      get "/entries.pdf"
+      assert_error_page :not_acceptable, "406"
+    end
+  end
+
+  test "an HTTP method that Rails doesn't know is a 405 with the app's page" do
+    without_error_details do
+      post new_session_path, params: { _method: "LINK" }
+      assert_error_page :method_not_allowed, "405"
+    end
+  end
+
+  test "a format that can describe the error still gets it" do
+    without_error_details do
+      get "/session/new.json"
+
+      assert_response :not_acceptable
+      assert_equal({ "status" => 406, "error" => "Not Acceptable" }, response.parsed_body)
+    end
+  end
+
   test "the pages load nothing but the icon, so they work with the database down" do
     PAGES.each do |name|
       html = page(name)
@@ -67,7 +99,7 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
       html = page(name)
       assert_equal html.at_css("h1").text, html.at_css("title").text, name
       assert_includes html.at_css("main").text, "Error #{name.to_i}", name
-      assert_equal name.start_with?("406") ? [] : [ "/" ], html.css("a").map { |link| link["href"] }.uniq, name
+      assert_equal name == "406-unsupported-browser" ? [] : [ "/" ], html.css("a").map { |link| link["href"] }.uniq, name
     end
   end
 
@@ -80,9 +112,11 @@ class ErrorPagesTest < ActionDispatch::IntegrationTest
   private
     def page(name) = Nokogiri::HTML5(Rails.public_path.join("#{name}.html").read)
 
-    def assert_missing_page(message)
-      assert_response :not_found, message
-      assert_equal Rails.public_path.join("404.html").read, response.body, message
+    def assert_missing_page(message) = assert_error_page(:not_found, "404", message)
+
+    def assert_error_page(status, name, message = nil)
+      assert_response status, message
+      assert_equal Rails.public_path.join("#{name}.html").read, response.body, message
     end
 
     # As in production, where Rails doesn't show its own error screen
