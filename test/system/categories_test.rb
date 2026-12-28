@@ -68,6 +68,24 @@ class CategoriesTest < ApplicationSystemTestCase
     assert_equal "#9C780C", categories(:food).reload.color
   end
 
+  test "going back to a category doesn't say again that it was updated" do
+    sign_in_through_form(users(:one))
+    visit edit_category_url(categories(:food))
+    mark_page
+    fill_in "Name", with: "Meals"
+    click_on "Update Category"
+    assert_text "Category was successfully updated."
+    click_on "Back to categories"
+    assert_selector "h1", text: "Categories"
+    assert_no_selector "html[data-turbo-preview]"
+
+    go_back
+    assert_selector "h1", text: "Showing category"
+    assert_text "Meals"
+    assert_no_text "Category was successfully updated."
+    assert page_not_reloaded?
+  end
+
   test "the name of every colour fits its option, also when selected" do
     sign_in_through_form(users(:one))
     visit new_category_url

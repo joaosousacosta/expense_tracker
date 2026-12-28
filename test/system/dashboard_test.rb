@@ -79,6 +79,28 @@ class DashboardTest < ApplicationSystemTestCase
     assert page_not_reloaded?
   end
 
+  test "going back to the dashboard after a quick entry doesn't repeat its message" do
+    sign_in_through_form(users(:one))
+    mark_page
+
+    click_on "Quick entry"
+    within("dialog#quick_entry_dialog") do
+      fill_in "Amount", with: "60"
+      fill_in "Description", with: "Big shop"
+      select "Food", from: "Category"
+      click_on "Add entry"
+    end
+    assert_text "Entry was successfully created."
+    click_on "Entries"
+    assert_text "Big shop"
+
+    go_back
+    assert_selector "h1", text: "Dashboard"
+    assert_selector "#category_totals li", text: /Food\s+85\.50 €/
+    assert_no_text "Entry was successfully created."
+    assert page_not_reloaded?
+  end
+
   test "quick entries leave no replaced chart behind" do
     sign_in_through_form(users(:one))
     assert_selector "canvas", count: 2
