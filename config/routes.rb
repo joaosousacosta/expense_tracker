@@ -47,4 +47,11 @@ Rails.application.routes.draw do
   root "dashboard#index"
 
   mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
+
+  # Last: where Rails would show its own "No route matches" screen, answer as production does.
+  # Not a controller, which would ask for a sign in or for a form token first.
+  if Rails.application.config.consider_all_requests_local
+    error_pages = ActionDispatch::PublicExceptions.new(Rails.public_path)
+    match "*path", via: :all, format: false, to: ->(env) { error_pages.call(env.merge("PATH_INFO" => "/404")) }
+  end
 end

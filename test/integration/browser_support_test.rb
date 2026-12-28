@@ -6,6 +6,7 @@ class BrowserSupportTest < ActionDispatch::IntegrationTest
       "Chrome 119" => [ chrome(119), :not_acceptable ], "Chrome 120" => [ chrome(120), :success ] }.each do |name, (user_agent, status)|
       get new_session_path, headers: { "User-Agent" => user_agent }
       assert_response status, name
+      assert_select "h1", { text: "Your browser is too old for this app", count: status == :success ? 0 : 1 }, name
     end
   end
 

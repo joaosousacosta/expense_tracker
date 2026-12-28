@@ -107,6 +107,7 @@ A conventional server-rendered Rails monolith. Pages are ERB, Hotwire adds the p
 - `app/javascript/controllers/`: nine small Stimulus controllers, for dialogs, the menu, hints, chart cleanup, delete confirmations, password hints, category colours, filters that submit themselves and forms that must be sent once.
 - `app/views/shared/_navbar.html.erb`: the navigation, a full bar from 1280 px and a menu below. The menu is a native `popover`, so the browser handles Esc and the open state, and it opens without JavaScript.
 - `app/views/shared/_hint*.html.erb`: the hints. The (i) is a native `<details>`, which announces whether it is open and works without JavaScript. The text sits outside it, to take the page's whole width, so CSS shows it with `:has()`.
+- `public/*.html`: the error pages, with their own copy of the styles and nothing else to load but the icon, so they show even when the database is down. In production Rails serves them. In development the last route in `config/routes.rb` does the same for addresses that don't exist, while a missing record or a crash keeps Rails' own screen.
 - `app/assets/tailwind/application.css`: every colour, named by what it is for: `surface`, `primary` and `ink`, plus `good`, `warning` and `danger` for states. The suggested category colours are in `Category::Color`, and the chart by day has its own in `DashboardHelper`. Text has a contrast of at least 4.5:1, and a state is never shown by colour alone.
 
 ### Data model
