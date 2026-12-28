@@ -9,8 +9,8 @@
   <%= render "receipt", entry: @entry %>
 
   <div class="flex flex-wrap gap-2">
-    <%= link_to "Edit this entry", edit_entry_path(@entry), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
-    <%= link_to "Back to entries", entries_path, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+    <%= link_to "Edit this entry", edit_entry_path(@entry), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
+    <%= link_to "Back to entries", entries_path, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
     <%= button_to "Destroy this entry", @entry, method: :delete, form_class: "w-full sm:w-auto", class: "w-full rounded-full px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(@entry) %>
   </div>
 </div>

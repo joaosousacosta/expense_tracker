@@ -4,9 +4,9 @@
     <p class="text-sm text-ink-600">→ <%= rule.category.name %> · <%= rule.category.kind %></p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <%= button_to "Move up", categorization_rule_position_path(rule, direction: "up"), method: :patch, disabled: first, form_class: "contents", class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" %>
-    <%= button_to "Move down", categorization_rule_position_path(rule, direction: "down"), method: :patch, disabled: last, form_class: "contents", class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" %>
-    <%= link_to "Edit", edit_categorization_rule_path(rule), class: "text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+    <%= button_to "Move up", categorization_rule_position_path(rule, direction: "up"), method: :patch, disabled: first, form_class: "contents", class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" %>
+    <%= button_to "Move down", categorization_rule_position_path(rule, direction: "down"), method: :patch, disabled: last, form_class: "contents", class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" %>
+    <%= link_to "Edit", edit_categorization_rule_path(rule), class: "text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
     <%= button_to "Delete", rule, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(rule) %>
   </div>
 </div>

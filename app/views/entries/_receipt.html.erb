@@ -10,8 +10,8 @@
     <% end %>
     <%# Not Turbo visits: Turbo would fetch the file (even on hover) before letting the browser open it %>
     <div class="flex flex-wrap gap-2 mt-4">
-      <%= link_to "View receipt", entry_receipt_path(entry), target: "_blank", rel: "noopener", data: { turbo: false }, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
-      <%= link_to "Download", entry_receipt_path(entry, download: 1), data: { turbo: false }, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+      <%= link_to "View receipt", entry_receipt_path(entry), target: "_blank", rel: "noopener", data: { turbo: false }, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
+      <%= link_to "Download", entry_receipt_path(entry, download: 1), data: { turbo: false }, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
       <%= button_to "Remove receipt", entry_receipt_path(entry), method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(entry.receipt_attachment) %>
     </div>
   <% end %>

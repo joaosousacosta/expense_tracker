@@ -26,7 +26,7 @@
       <%= select_tag :category_id,
             grouped_options_for_select(@categories.group_by(&:kind).transform_keys(&:titleize).transform_values { |list| list.map { [ _1.name, _1.id ] } }),
             class: "max-w-full rounded-xl border border-surface-300 bg-white px-3 py-2 shadow-sm", required: true %>
-      <%= submit_tag "Apply to all uncategorised", class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 font-medium cursor-pointer" %>
+      <%= submit_tag "Apply to all uncategorised", class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 font-medium cursor-pointer" %>
     <% end %>
   <% end %>
 

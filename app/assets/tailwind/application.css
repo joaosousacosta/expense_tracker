@@ -2,7 +2,7 @@
 
 /* Text needs a contrast of 4.5:1 on what it sits on; bars and field borders need 3:1 */
 @theme {
-  /* Warm grey: background, cards and borders. 300 is for the borders of fields */
+  /* Warm grey: background, cards and borders. 300 is for the borders of fields and grey buttons */
   --color-surface-50: #F8F7F4;
   --color-surface-100: #EEECE6;
   --color-surface-200: #DDDAD1;

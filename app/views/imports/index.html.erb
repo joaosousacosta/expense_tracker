@@ -18,7 +18,7 @@
             <p class="text-sm text-ink-600"><%= pluralize(import.row_count, "row") %> · <%= import.mapped? ? "columns chosen" : "columns not chosen yet" %></p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <%= link_to "Open", import, class: "text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+            <%= link_to "Open", import, class: "text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
             <%= button_to "Discard", import, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(import) %>
           </div>
         </div>

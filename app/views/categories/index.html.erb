@@ -16,8 +16,8 @@
         <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
           <%= render category %>
           <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
-            <%= link_to "Show", category, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
-            <%= link_to "Edit", edit_category_path(category), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+            <%= link_to "Show", category, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
+            <%= link_to "Edit", edit_category_path(category), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
             <%= button_to "Destroy", category, method: :delete, class: "w-full sm:w-auto rounded-full px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(category, entries: @entry_counts.fetch(category.id, 0), receipts: @receipt_counts.fetch(category.id, 0), recurring_entries: @recurring_counts.fetch(category.id, 0), rules: @rule_counts.fetch(category.id, 0)) %>
           </div>
         </div>

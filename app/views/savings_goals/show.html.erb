@@ -31,7 +31,7 @@
       </div>
 
       <%= form.button "Add money", class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer" %>
-      <%= form.button "Withdraw", name: "withdraw", value: "1", class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium cursor-pointer" %>
+      <%= form.button "Withdraw", name: "withdraw", value: "1", class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium cursor-pointer" %>
     <% end %>
   </div>
 
@@ -52,8 +52,8 @@
   <% end %>
 
   <div class="flex flex-wrap gap-2 mt-6">
-    <%= link_to "Edit this goal", edit_savings_goal_path(@savings_goal), class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
-    <%= link_to "Back to goals", savings_goals_path, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+    <%= link_to "Edit this goal", edit_savings_goal_path(@savings_goal), class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
+    <%= link_to "Back to goals", savings_goals_path, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
     <%= button_to "Delete this goal", @savings_goal, method: :delete, class: "rounded-full px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(@savings_goal) %>
   </div>
 </div>

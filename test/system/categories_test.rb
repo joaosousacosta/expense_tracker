@@ -68,7 +68,35 @@ class CategoriesTest < ApplicationSystemTestCase
     assert_equal "#9C780C", categories(:food).reload.color
   end
 
+  test "the name of every colour fits its option, also when selected" do
+    sign_in_through_form(users(:one))
+    visit new_category_url
+    assert_selector "fieldset label:has(input[type=radio])", count: Category::Color::SUGGESTED.size + 1
+
+    [ 360, 640, 768, 1023, 1024 ].each do |width|
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: width, height: 900, deviceScaleFactor: 1, mobile: false)
+      assert_equal width, evaluate_script("window.innerWidth")
+      assert_empty colors_that_do_not_fit, "cut off at #{width}px"
+    end
+  ensure
+    # The browser is shared with the tests that run after this one
+    page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
+  end
+
   private
+    # Selects each colour in turn, because the selected name is in bold and takes more room
+    def colors_that_do_not_fit
+      evaluate_script(<<~JS)
+        [...document.querySelectorAll("fieldset label:has(input[type=radio])")].filter(label => {
+          label.querySelector("input").checked = true
+          const name = document.createRange()
+          name.selectNodeContents(label)
+          const style = getComputedStyle(label)
+          return name.getBoundingClientRect().right > label.getBoundingClientRect().right - parseFloat(style.paddingRight) + 0.5
+        }).map(label => label.textContent.trim())
+      JS
+    end
+
     # The browser's own colour dialog can't be driven, so this does what it does when a colour is chosen
     def pick_color(color)
       execute_script(<<~JS, find_field("category[custom_color]"), color)

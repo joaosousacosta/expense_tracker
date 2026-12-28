@@ -12,16 +12,16 @@
   <% end %>
 
   <div class="my-5">
-    <%= form.label :name %>
+    <%= form.label :name, class: "font-medium" %>
     <%= form.text_field :name, class: entry_field_class(category, :name) %>
   </div>
 
   <div class="my-5">
-    <%= form.label :kind , style: "display: block" %>
+    <%= form.label :kind, class: "font-medium" %>
     <%= form.select :kind, ['income', 'expense'], {}, { class: entry_field_class(category, :kind) } %>  </div>
 
   <div class="my-5">
-    <%= form.label :budget_limit, "Budget limit (monthly, expenses only)" %>
+    <%= form.label :budget_limit, "Budget limit (monthly, expenses only)", class: "font-medium" %>
     <%= form.text_field :budget_limit, inputmode: "decimal",
           class: entry_field_class(category, :budget_limit) %>
   </div>

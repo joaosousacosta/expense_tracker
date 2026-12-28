@@ -6,8 +6,8 @@
       <% if entry.receipt.attached? %>
         <%= link_to "Receipt", entry_receipt_path(entry), target: "_blank", rel: "noopener", data: { turbo: false }, class: "w-full sm:w-auto text-center px-3.5 py-2.5 text-ink-600 underline hover:no-underline inline-block" %>
       <% end %>
-      <%= link_to "Show", entry, data: { turbo_frame: "_top" }, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
-      <%= link_to "Edit", edit_entry_path(entry, month: month_param), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 inline-block font-medium" %>
+      <%= link_to "Show", entry, data: { turbo_frame: "_top" }, class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
+      <%= link_to "Edit", edit_entry_path(entry, month: month_param), class: "w-full sm:w-auto text-center rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 inline-block font-medium" %>
       <%= button_to "Destroy", entry, method: :delete, class: "w-full sm:w-auto rounded-full px-3.5 py-2.5 text-white bg-danger-800 hover:bg-danger-700 font-medium cursor-pointer", data: delete_confirmation_for(entry) %>
     </div>
   </div>

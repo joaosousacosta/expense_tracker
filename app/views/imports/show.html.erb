@@ -6,7 +6,7 @@
 
   <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
     <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Check the columns</h1>
-    <%= link_to "All imports", imports_path, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 text-ink-800 block font-medium" %>
+    <%= link_to "All imports", imports_path, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 block font-medium" %>
   </div>
   <p class="mt-2 text-ink-600">Uploaded <%= l @import.created_at, format: :short %> · <%= pluralize(@import.row_count, "row") %> · deleted after 24 hours. Nothing is added to your entries until you confirm.</p>
 
