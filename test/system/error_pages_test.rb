@@ -26,6 +26,7 @@ class ErrorPagesTest < ApplicationSystemTestCase
       assert_selector "h1", text: "This page doesn't exist"
       click_on "Go to the dashboard"
       assert_selector "h1", text: "Dashboard"
+      assert_selector "html[lang=en]"
       click_on "Quick entry"
       assert_selector "dialog[open]"
     end
