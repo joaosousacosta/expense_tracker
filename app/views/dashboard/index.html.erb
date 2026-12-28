@@ -1,14 +1,25 @@
 <div class="max-w-5xl mx-auto w-full" data-controller="modal">
   <div id="flash"><%= render "shared/flash" %></div>
 
-  <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-8">
-    <h1 class="text-3xl font-bold text-primary-900 tracking-tight">Dashboard</h1>
-    <div class="flex flex-wrap items-center gap-2">
-      <%= render "shared/month_filter", url: root_path, month: @dashboard.month %>
-      <%= link_to "Insights", insights_path(month: @dashboard.month), class: "rounded-full px-3.5 py-2.5 border border-primary-700 text-primary-700 hover:bg-surface-200 font-medium" %>
-      <button type="button" data-action="modal#open" class="rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer">Quick entry</button>
+  <%= render layout: "shared/hintable", locals: { class: "mb-8" } do %>
+    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+      <div class="flex items-center gap-1">
+        <h1 class="text-3xl font-bold text-primary-900 tracking-tight">Dashboard</h1>
+        <%= render "shared/hint_button", about: "Dashboard" %>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <%= render "shared/month_filter", url: root_path, month: @dashboard.month %>
+        <%= link_to "Insights", insights_path(month: @dashboard.month), class: "rounded-full px-3.5 py-2.5 border border-primary-700 text-primary-700 hover:bg-surface-200 font-medium" %>
+        <button type="button" data-action="modal#open" class="rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium cursor-pointer">Quick entry</button>
+      </div>
     </div>
-  </div>
+    <%= render layout: "shared/hint", locals: { about: "Dashboard" } do %>
+      <li>Choose a month to see its expenses by category and by day.</li>
+      <li><strong>Quick entry</strong> adds income or an expense without leaving this page. This page only shows the expenses of the month chosen; everything else you add is in Entries.</li>
+      <li>Budgets appear once an expense category has a monthly limit. Set it in Categories.</li>
+      <li><strong>Insights</strong> compares the month with the ones before.</li>
+    <% end %>
+  <% end %>
 
   <%= render "dashboard/charts", dashboard: @dashboard %>
   <%= render "dashboard/budgets", dashboard: @dashboard %>

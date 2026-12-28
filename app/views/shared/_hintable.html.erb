@@ -1,0 +1,4 @@
+<%# Joins the (i) of shared/_hint_button with its text, shared/_hint %>
+<div class="group/hint <%= local_assigns[:class] %>" data-controller="hint" data-action="turbo:before-cache@document->hint#reset turbo:before-morph-attribute->hint#keepOpen">
+  <%= yield %>
+</div>

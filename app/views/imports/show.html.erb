@@ -4,10 +4,21 @@
 <div class="w-full">
   <%= render "shared/flash" %>
 
-  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-    <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Check the columns</h1>
-    <%= link_to "All imports", imports_path, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 block font-medium" %>
-  </div>
+  <%= render layout: "shared/hintable" do %>
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div class="flex items-center gap-1">
+        <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Check the columns</h1>
+        <%= render "shared/hint_button", about: "Check the columns" %>
+      </div>
+      <%= link_to "All imports", imports_path, class: "rounded-full px-3.5 py-2.5 bg-surface-200 hover:bg-surface-100 ring-1 ring-inset ring-surface-300 text-ink-800 block font-medium" %>
+    </div>
+    <%= render layout: "shared/hint", locals: { about: "Check the columns" } do %>
+      <li>The app suggests the columns from their names. Correct what is wrong and press <strong>Show preview</strong>.</li>
+      <li>If the names don't look right, choose another <strong>Header row</strong>.</li>
+      <li>One column with negative expenses: use <strong>Amount</strong>. Separate columns: leave Amount as "Not used" and choose <strong>Debit</strong> and <strong>Credit</strong>.</li>
+      <li>For the number format, look at how your file writes a large amount.</li>
+    <% end %>
+  <% end %>
   <p class="mt-2 text-ink-600">Uploaded <%= l @import.created_at, format: :short %> · <%= pluralize(@import.row_count, "row") %> · deleted after 24 hours. Nothing is added to your entries until you confirm.</p>
 
   <%= render "mapping_form", import: @import %>

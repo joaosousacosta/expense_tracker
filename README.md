@@ -25,6 +25,7 @@ It is a portfolio project. It runs locally and is not deployed anywhere.
 - **Bank statement import:** CSV upload, column mapping, categorization rules, a preview of every row and duplicate detection. [How it works](docs/importing-statements.md)
 - **Receipts:** a photo or PDF per entry, only ever served to its owner. [How it works](docs/receipts.md)
 - **Spending insights:** a month against the average of the three before, unusual expenses and an end of month estimate. [How it works](docs/spending-insights.md)
+- **Hints:** an (i) next to the titles of the main pages says what can be done there.
 - **Accounts:** sign up, password reset, two-factor authentication with recovery codes and a replaceable authenticator app, and sessions that expire.
 
 ## Getting started
@@ -103,8 +104,9 @@ A conventional server-rendered Rails monolith. Pages are ERB, Hotwire adds the p
   - `Entry::Receipt` checks an uploaded file, and `Entry::Receipt::Image` re-encodes it.
 - `app/controllers/`: thin controllers. Shared steps are concerns, such as `Authentication`, `PendingTwoFactor` and `ImportReview`.
 - `app/jobs/`: two jobs, scheduled in `config/recurring.yml`.
-- `app/javascript/controllers/`: eight small Stimulus controllers, for dialogs, the menu, chart cleanup, delete confirmations, password hints, category colours, filters that submit themselves and forms that must be sent once.
+- `app/javascript/controllers/`: nine small Stimulus controllers, for dialogs, the menu, hints, chart cleanup, delete confirmations, password hints, category colours, filters that submit themselves and forms that must be sent once.
 - `app/views/shared/_navbar.html.erb`: the navigation, a full bar from 1280 px and a menu below. The menu is a native `popover`, so the browser handles Esc and the open state, and it opens without JavaScript.
+- `app/views/shared/_hint*.html.erb`: the hints. The (i) is a native `<details>`, which announces whether it is open and works without JavaScript. The text sits outside it, to take the page's whole width, so CSS shows it with `:has()`.
 - `app/assets/tailwind/application.css`: every colour, named by what it is for: `surface`, `primary` and `ink`, plus `good`, `warning` and `danger` for states. The suggested category colours are in `Category::Color`, and the chart by day has its own in `DashboardHelper`. Text has a contrast of at least 4.5:1, and a state is never shown by colour alone.
 
 ### Data model

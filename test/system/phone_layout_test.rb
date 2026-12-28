@@ -22,6 +22,13 @@ class PhoneLayoutTest < ApplicationSystemTestCase
     assert_fits_a_phone "Savings goals", links: [ "New goal" ]
   end
 
+  test "the pages of categories, rules and imports fit" do
+    { categories_url => [ "Categories", "New category" ], categorization_rules_url => [ "Rules", "New rule" ], imports_url => [ "Import", "Upload a statement" ] }.each do |url, (title, link)|
+      visit url
+      assert_fits_a_phone title, links: [ link ]
+    end
+  end
+
   test "the import page fits, with the preview scrolling inside its own box" do
     users(:one).categories.create!(name: "Household maintenance and repairs, garden and pool", kind: "expense")
     visit new_import_url

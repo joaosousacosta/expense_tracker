@@ -2,7 +2,19 @@
 <% only = ("problems" if @problems_only) %>
 <% position = { page: (@page if @page > 1), only: only }.compact %>
 <section id="preview" class="mt-6">
-  <h2 class="font-bold text-2xl text-primary-900">Preview</h2>
+  <%= render layout: "shared/hintable" do %>
+    <div class="flex items-center gap-1">
+      <h2 class="font-bold text-2xl text-primary-900">Preview</h2>
+      <%= render "shared/hint_button", about: "Preview" %>
+    </div>
+    <%= render layout: "shared/hint", locals: { about: "Preview" } do %>
+      <li>Only the rows marked <strong>Ready</strong> are added.</li>
+      <li><strong>Needs a category</strong>: choose one in the row or, above the table, one for all the expenses or all the income. A new rule also does it, here and next time.</li>
+      <li><strong>Edit</strong> corrects the date, amount or description. <strong>Skip</strong> leaves the row out.</li>
+      <li><strong>Already imported</strong> and <strong>Maybe...</strong> rows are left out in case they repeat. <strong>Include anyway</strong> brings them back.</li>
+      <li>A message in red says what to correct.</li>
+    <% end %>
+  <% end %>
   <p id="preview_summary" class="mt-1 text-ink-600">
     <%= counts[:ready] %> ready · <%= counts[:needs_category] %> need a category · <%= counts[:error] %> with errors · <%= counts[:skipped] %> skipped<% if counts[:duplicate].positive? %> · <%= counts[:duplicate] %> already imported<% end %><% if counts[:recurring].positive? %> · <%= counts[:recurring] %> maybe posted by a recurring entry<% end %><% if counts[:recorded].positive? %> · <%= counts[:recorded] %> maybe already recorded<% end %>.
     Rules are in <%= link_to "Rules", categorization_rules_path, class: "underline" %>.

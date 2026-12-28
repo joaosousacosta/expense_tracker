@@ -1,0 +1,9 @@
+<%# The (i) next to a title. Its text is shared/_hint, further down in the same shared/_hintable. %>
+<details data-hint-target="details" class="group/button shrink-0 -my-0.5">
+  <summary aria-label="Help: <%= about %>" aria-controls="hint_<%= about.parameterize(separator: "_") %>" class="grid size-11 place-items-center rounded-full list-none [&::-webkit-details-marker]:hidden text-primary-700 hover:bg-surface-200 cursor-pointer">
+    <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" aria-hidden="true" class="size-5.5">
+      <circle cx="11" cy="11" r="9.2" stroke-width="1.6" class="group-open/button:fill-primary-700" />
+      <path d="M11 10v5.6M11 6.8v.01" stroke-width="2.2" stroke-linecap="round" class="group-open/button:stroke-surface-50" />
+    </svg>
+  </summary>
+</details>

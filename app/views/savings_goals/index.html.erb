@@ -5,10 +5,21 @@
     <p class="py-2 px-3 bg-good-50 mb-5 text-good-700 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
   <% end %>
 
-  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-    <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Savings goals</h1>
-    <%= link_to "New goal", new_savings_goal_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium block" %>
-  </div>
+  <%= render layout: "shared/hintable" do %>
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div class="flex items-center gap-1">
+        <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Savings goals</h1>
+        <%= render "shared/hint_button", about: "Savings goals" %>
+      </div>
+      <%= link_to "New goal", new_savings_goal_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white font-medium block" %>
+    </div>
+    <%= render layout: "shared/hint", locals: { about: "Savings goals" } do %>
+      <li><strong>New goal</strong> needs a name and the amount to reach. The target date is optional.</li>
+      <li>Open a goal by its name to add or withdraw money.</li>
+      <li>The estimated date comes from what you saved in the last three months.</li>
+      <li>Goals are separate from Entries: saving here doesn't count as an expense.</li>
+    <% end %>
+  <% end %>
 
   <% if @savings_goals.any? %>
     <div id="savings_goals" class="grid md:grid-cols-2 gap-6 mt-6">

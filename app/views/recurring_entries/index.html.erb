@@ -5,10 +5,21 @@
     <p class="py-2 px-3 bg-good-50 mb-5 text-good-700 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
   <% end %>
 
-  <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-    <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Recurring entries</h1>
-    <%= link_to "New recurring entry", new_recurring_entry_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white block font-medium" %>
-  </div>
+  <%= render layout: "shared/hintable" do %>
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div class="flex items-center gap-1">
+        <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Recurring entries</h1>
+        <%= render "shared/hint_button", about: "Recurring entries" %>
+      </div>
+      <%= link_to "New recurring entry", new_recurring_entry_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white block font-medium" %>
+    </div>
+    <%= render layout: "shared/hint", locals: { about: "Recurring entries" } do %>
+      <li>Add what repeats every month or year, such as rent or salary. It is added to Entries by itself on the date shown as <strong>Next</strong>.</li>
+      <li>To pause one, press <strong>Edit</strong> and untick <strong>Active</strong>. Tick it again to resume; what fell in between isn't added.</li>
+      <li>A new amount only counts from the next one on.</li>
+      <li>Deleting one keeps the entries it already added.</li>
+    <% end %>
+  <% end %>
 
   <div id="recurring_entries" class="min-w-full divide-y divide-surface-200 bg-surface-50/80 backdrop-blur rounded-2xl border border-surface-200 shadow-card px-6 mt-6">
     <% if @recurring_entries.any? %>

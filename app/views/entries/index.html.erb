@@ -5,14 +5,25 @@
     <p class="py-2 px-3 bg-good-50 mb-5 text-good-700 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
   <% end %>
 
-  <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-    <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Entries</h1>
-    <div class="flex flex-wrap items-center gap-2">
-      <%= render "shared/month_filter", url: entries_path, month: month_param %>
-      <%= link_to "Export CSV", entries_path(format: :csv, month: month_param), class: "rounded-full px-3.5 py-2.5 bg-ink-600 hover:bg-ink-400 shadow-md shadow-ink-800/30 text-white block font-medium" %>
-      <%= link_to "New entry", new_entry_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white block font-medium" %>
+  <%= render layout: "shared/hintable" do %>
+    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+      <div class="flex items-center gap-1">
+        <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Entries</h1>
+        <%= render "shared/hint_button", about: "Entries" %>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <%= render "shared/month_filter", url: entries_path, month: month_param %>
+        <%= link_to "Export CSV", entries_path(format: :csv, month: month_param), class: "rounded-full px-3.5 py-2.5 bg-ink-600 hover:bg-ink-400 shadow-md shadow-ink-800/30 text-white block font-medium" %>
+        <%= link_to "New entry", new_entry_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white block font-medium" %>
+      </div>
     </div>
-  </div>
+    <%= render layout: "shared/hint", locals: { about: "Entries" } do %>
+      <li><strong>New entry</strong> adds income or an expense. Its category decides which, so create the category first.</li>
+      <li>Choose a month to see only that month, or clear it to see everything.</li>
+      <li><strong>Edit</strong> changes an entry here in the list. To attach a receipt, press <strong>Show</strong>.</li>
+      <li><strong>Export CSV</strong> downloads the month you chose, or everything.</li>
+    <% end %>
+  <% end %>
 
   <%# Sticky, because the row that left can be far down the list %>
   <div id="entry_moved" role="status" class="sticky top-16 z-10"></div>

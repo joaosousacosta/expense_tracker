@@ -7,7 +7,18 @@
 <div class="w-full max-w-md mx-auto bg-surface-50/80 backdrop-blur rounded-2xl p-8 border border-surface-200 shadow-card">
   <%= render "shared/flash" %>
 
-  <h1 class="font-bold text-3xl text-primary-900 tracking-tight">Recovery codes</h1>
+  <%= render layout: "shared/hintable" do %>
+    <div class="flex items-center gap-1">
+      <h1 class="font-bold text-3xl text-primary-900 tracking-tight">Recovery codes</h1>
+      <%= render "shared/hint_button", about: "Recovery codes" %>
+    </div>
+    <%= render layout: "shared/hint", locals: { about: "Recovery codes" } do %>
+      <li>With your password, a recovery code signs you in when you don't have your phone. Each works once.</li>
+      <li>Few left, or lost the list? Generate new ones with a code from your app.</li>
+      <li>Changing phones? Replace the app before you give up the old one. If you lost it, that takes two codes: one to sign in and another to replace the app.</li>
+      <li>Without the app and without codes, the account can't be recovered.</li>
+    <% end %>
+  <% end %>
 
   <% if @new_codes %>
     <p class="mt-2 text-ink-600">

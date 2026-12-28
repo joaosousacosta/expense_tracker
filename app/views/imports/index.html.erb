@@ -3,10 +3,20 @@
 <div class="w-full">
   <%= render "shared/flash" %>
 
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Import</h1>
-    <%= link_to "Upload a statement", new_import_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white block font-medium" %>
-  </div>
+  <%= render layout: "shared/hintable" do %>
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div class="flex items-center gap-1">
+        <h1 class="font-bold text-4xl text-primary-900 tracking-tight">Import</h1>
+        <%= render "shared/hint_button", about: "Import" %>
+      </div>
+      <%= link_to "Upload a statement", new_import_path, class: "rounded-full px-3.5 py-2.5 bg-primary-700 hover:bg-primary-500 shadow-md shadow-primary-900/30 text-white block font-medium" %>
+    </div>
+    <%= render layout: "shared/hint", locals: { about: "Import" } do %>
+      <li>Download a CSV file from your bank and press <strong>Upload a statement</strong>. Then check the columns, review the rows and add them.</li>
+      <li><strong>Open</strong> goes back to a statement you haven't finished. <strong>Discard</strong> deletes it without adding anything.</li>
+      <li>Up to three statements can wait at a time.</li>
+    <% end %>
+  <% end %>
   <p class="mt-2 text-ink-600">Statements wait here, encrypted, for at most 24 hours. Rules decide each row's category.</p>
 
   <div id="imports" class="min-w-full divide-y divide-surface-200 bg-surface-50/80 backdrop-blur rounded-2xl border border-surface-200 shadow-card px-6 mt-6">
