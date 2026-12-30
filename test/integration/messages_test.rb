@@ -52,4 +52,31 @@ class MessagesTest < ActionDispatch::IntegrationTest
     assert_select "#alert[role=alert]", 1
     assert_select "[role=status] [role=alert]", 0
   end
+
+  test "every list of errors is an alert, outside the region for the other messages" do
+    import = Import.from_upload(users(:one), uploaded("Date,Description,Amount\n2026-03-02,Coffee,-3.50\n"))
+    assert import.update_mapping(number_format: "us", date_column: 0, description_column: 1, amount_column: 2)
+    row = import.rows.find_by!(position: 1)
+    get root_url
+    assert_select "#quick_entry_form", 1
+    assert_select "[role=status] #quick_entry_form", 0
+
+    turbo_stream = { "Accept" => "text/vnd.turbo-stream.html, text/html" }
+
+    { "Entry" => -> { post entries_url, params: { entry: { amount: "" } } },
+      "Quick entry" => -> { post quick_entry_url, params: { entry: { amount: "" } }, headers: turbo_stream },
+      "Category" => -> { post categories_url, params: { category: { name: "" } } },
+      "Rule" => -> { post categorization_rules_url, params: { categorization_rule: { pattern: "" } } },
+      "Recurring entry" => -> { post recurring_entries_url, params: { recurring_entry: { amount: "" } } },
+      "Savings goal" => -> { post savings_goals_url, params: { savings_goal: { name: "" } } },
+      "Deposit" => -> { post savings_goal_contributions_url(savings_goals(:holiday)), params: { savings_contribution: { amount: "" } } },
+      "Import columns" => -> { patch import_url(import), params: { import: { date_column: "" } } },
+      "Import row" => -> { patch import_row_url(import, row), params: { mapping: import.mapping_version, correction: { amount: "0" } } },
+      "Sign up" => -> { sign_out; post registration_url, params: { user: { email_address: "" } } } }.each do |form, action|
+      action.call
+      assert_response :unprocessable_content, form
+      assert_select "#error_explanation[role=alert]", 1, form
+      assert_select "[role=status] #error_explanation", 0, form
+    end
+  end
 end

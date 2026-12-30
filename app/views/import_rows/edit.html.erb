@@ -14,7 +14,7 @@
   <%= form_with model: @row, scope: :correction, url: import_row_path(@import, @row, preview_position), method: :patch, class: "contents" do |form| %>
     <%= hidden_field_tag :mapping, @import.mapping_version %>
     <% if @row.errors.any? %>
-      <div id="error_explanation" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-3">
+      <div id="error_explanation" role="alert" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-3">
         <ul class="list-disc ml-6">
           <% @row.errors.each do |error| %>
             <li><%= error.full_message %></li>

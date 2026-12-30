@@ -1,6 +1,6 @@
 <%= form_with(model: recurring_entry, class: "contents") do |form| %>
   <% if recurring_entry.errors.any? %>
-    <div id="error_explanation" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-3">
+    <div id="error_explanation" role="alert" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-3">
       <h2><%= pluralize(recurring_entry.errors.count, "error") %> prohibited this recurring entry from being saved:</h2>
 
       <ul class="list-disc ml-6">

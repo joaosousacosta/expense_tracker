@@ -143,7 +143,7 @@ class DashboardTest < ApplicationSystemTestCase
     within("dialog#quick_entry_dialog") do
       fill_in "Amount", with: ""
       click_on "Add entry"
-      assert_selector "#error_explanation"
+      assert_selector "#error_explanation[role=alert]"
     end
     assert_selector "dialog#quick_entry_dialog[open]"
   end

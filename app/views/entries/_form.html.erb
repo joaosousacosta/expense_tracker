@@ -1,7 +1,7 @@
 <%# Also used by the inline edit (namespaced ids, as several rows can be open at once) and the quick entry dialog (url, month, submit_label). %>
 <%= form_with(model: entry, url: local_assigns[:url], namespace: (dom_id(entry) if entry.persisted?), class: "contents") do |form| %>
   <% if entry.errors.any? %>
-    <div id="error_explanation" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-3">
+    <div id="error_explanation" role="alert" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-3">
       <h2><%= pluralize(entry.errors.count, "error") %> prohibited this entry from being saved:</h2>
 
       <ul class="list-disc ml-6">

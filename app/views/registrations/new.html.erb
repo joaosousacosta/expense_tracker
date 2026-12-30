@@ -7,7 +7,7 @@
 
   <%= form_with model: @user, url: registration_path, class: "contents", data: { turbo: false, controller: "password-rules", password_rules_min_length_value: User::PasswordPolicy::MINIMUM_LENGTH } do |form| %>
     <% if @user.errors.any? %>
-      <div id="error_explanation" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-4">
+      <div id="error_explanation" role="alert" class="bg-danger-50 text-danger-700 px-3 py-2 font-medium rounded-md mt-4">
         <ul class="list-disc ml-6">
           <% @user.errors.full_messages.each do |message| %>
             <li><%= message %></li>
