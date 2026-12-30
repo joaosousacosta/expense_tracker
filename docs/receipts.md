@@ -6,6 +6,7 @@ Every entry can have one receipt, attached on the entry's page. A new one replac
 - **Access:** Active Storage's own routes serve a file to anyone who has its URL, so they are turned off (`draw_routes = false`). `ReceiptsController` is the only way to a receipt, and looks it up through the signed-in user.
 - **Storage:** files are not encrypted in `storage/`, like the entries in the database. Protecting a stolen disk is left to disk encryption.
 - **Missing files:** if a file is no longer in `storage/`, for example after restoring only the database, opening the receipt goes back to the entry with a message. It can be attached again or removed there. The entry's page doesn't check beforehand, so the thumbnail may still show or be a broken image.
+- **Damaged files:** opening a receipt compares the file with the checksum saved when it was attached. If they differ, it goes back to the entry with a message instead of showing half a receipt as if it were whole. **Download** still sends the file as it is, without a warning, because it may be the only copy. The thumbnail is made once, so it can look fine while the file isn't, or be a broken image if the file was damaged before that.
 
 ## Photos
 

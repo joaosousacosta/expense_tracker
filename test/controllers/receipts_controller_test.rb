@@ -91,6 +91,50 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a damaged file is not shown, but what is left can be downloaded" do
+    %w[receipt.png receipt.pdf].each do |name|
+      receipt = attach_receipt(@entry, name)
+      half = receipt.download.first(receipt.byte_size / 2)
+      altered = receipt.download.tap { |content| content.setbyte(-1, content.getbyte(-1) ^ 1) }
+
+      { "cut" => half, "altered" => altered }.each do |how, content|
+        damage receipt, content
+
+        get entry_receipt_url(@entry)
+        assert_redirected_to entry_url(@entry), "#{name} #{how}"
+        assert_nil response.headers["Content-Disposition"]
+        assert_match "no-store", response.headers["Cache-Control"]
+        follow_redirect!
+        assert_select "#alert", "The receipt's file is damaged. Download it to keep what is left, then attach it again or remove the receipt."
+        assert_select "a[href=?]", entry_receipt_path(@entry, download: 1), "Download"
+
+        get entry_receipt_url(@entry, download: 1)
+        assert_response :success
+        assert_equal content, response.body.b, "#{name} #{how}"
+        assert_match(/\Aattachment;/, response.headers["Content-Disposition"])
+      end
+    end
+  end
+
+  test "there is no thumbnail to make from a damaged file" do
+    damage attach_receipt(@entry), "damaged"
+
+    get thumbnail_entry_receipt_url(@entry)
+
+    assert_response :not_found
+    assert_empty response.body
+    assert_empty flash
+  end
+
+  test "another user's damaged receipt is as unknown as any other" do
+    damage attach_receipt(@other), "damaged"
+
+    [ entry_receipt_url(@other), entry_receipt_url(@other, download: 1) ].each do |url|
+      get url
+      assert_response :not_found
+    end
+  end
+
   test "shows a small thumbnail of an image" do
     attach_receipt(@entry, "photo_with_location.jpg")
 
@@ -256,6 +300,10 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def damage(receipt, content)
+      File.binwrite(receipt.service.path_for(receipt.key), content)
+    end
+
     def upload(entry, name = "receipt.png", as: name)
       file = Rack::Test::UploadedFile.new(file_fixture("receipts/#{name}"), "image/png", true, original_filename: as)
       post entry_receipt_url(entry), params: { file: file }
