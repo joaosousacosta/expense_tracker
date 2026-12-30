@@ -65,6 +65,50 @@ class AuthenticationTest < ApplicationSystemTestCase
     assert_text "Password is too common"
   end
 
+  test "going back after signing out doesn't show private pages" do
+    user = users(:one)
+    sign_in_through_form(user)
+    click_on "Security"
+    assert_selector "h1", text: "Recovery codes"
+    user.update_column(:otp_last_used_at, nil)
+    fill_in "Authentication code", with: ROTP::TOTP.new(user.otp_secret).now
+    click_on "Generate new codes"
+    assert_selector "li.recovery-code", count: User::RECOVERY_CODE_COUNT
+
+    click_on "Sign out"
+    assert_selector "h1", text: "Sign in"
+
+    # The codes, and then the dashboard, which came with a full page load
+    2.times do
+      go_back_and_wait
+      assert_selector "h1", text: "Sign in"
+      assert_no_button "Sign out"
+    end
+  end
+
+  test "going back after signing out doesn't bring back the typed password" do
+    sign_in_through_form(users(:one))
+    click_on "Sign out"
+    assert_selector "h1", text: "Sign in"
+
+    # The dashboard, the code and the form that was sent
+    3.times do
+      go_back_and_wait
+      assert_selector "h1", text: "Sign in"
+      assert_field "Password", with: ""
+    end
+  end
+
+  test "going back after signing in stays on the dashboard" do
+    sign_in_through_form(users(:one))
+
+    2.times do
+      go_back_and_wait
+      assert_selector "h1", text: "Dashboard"
+      assert_no_selector "#alert"
+    end
+  end
+
   test "replacing the authenticator app" do
     user = users(:one)
     sign_in_through_form(user)
@@ -97,4 +141,12 @@ class AuthenticationTest < ApplicationSystemTestCase
     sign_in_through_form(user.reload)
     assert_selector "h1", text: "Dashboard"
   end
+
+  private
+    # Back can lead to the same address, so only a mark on the page tells that it was left
+    def go_back_and_wait
+      execute_script("document.documentElement.dataset.left = true")
+      go_back
+      assert_no_selector "html[data-left]"
+    end
 end

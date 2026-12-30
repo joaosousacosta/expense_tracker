@@ -28,6 +28,9 @@ module PendingTwoFactor
       return if pending_two_factor_user
 
       clear_pending_two_factor
+      # Going back right after signing in asks for this page again
+      return redirect_to root_path if authenticated?
+
       redirect_to new_session_path, alert: "Please sign in again."
     end
 
