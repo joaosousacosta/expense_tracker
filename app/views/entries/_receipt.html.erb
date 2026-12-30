@@ -16,7 +16,8 @@
     <p class="mt-2 text-ink-600"><%= entry.receipt.filename.extension.upcase %>, <%= number_to_human_size(entry.receipt.byte_size) %></p>
     <% if entry.receipt_thumbnail? %>
       <%= link_to entry_receipt_path(entry), target: "_blank", rel: "noopener", data: { turbo: false }, class: "inline-block mt-4" do %>
-        <%= image_tag thumbnail_entry_receipt_path(entry), alt: "Receipt thumbnail", class: "max-h-60 rounded-xl border border-surface-200" %>
+        <%# A new address for each receipt, or the browser keeps showing the previous one until a reload %>
+        <%= image_tag thumbnail_entry_receipt_path(entry, v: entry.receipt.blob_id), alt: "Receipt thumbnail", class: "max-h-60 rounded-xl border border-surface-200" %>
       <% end %>
     <% end %>
     <%# Not Turbo visits: Turbo would fetch the file (even on hover) before letting the browser open it %>

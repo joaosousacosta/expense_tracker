@@ -149,6 +149,35 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, stored_files.size
   end
 
+  test "each receipt has its own thumbnail address, or the browser would keep showing the previous one" do
+    attach_receipt(@entry)
+    first = thumbnail_address
+    assert_equal first, thumbnail_address
+
+    upload @entry, "photo_with_location.jpg"
+    replaced = thumbnail_address
+    perform_enqueued_jobs { delete entry_receipt_url(@entry) }
+    upload @entry, "photo_with_location.jpg"
+
+    assert_equal 3, [ first, replaced, thumbnail_address ].uniq.size
+    get thumbnail_address
+    assert_equal "image/webp", response.media_type
+  end
+
+  test "the number in the thumbnail's address doesn't choose the receipt" do
+    attach_receipt(@entry, "photo_with_location.jpg")
+    other = attach_receipt(@other)
+    get thumbnail_entry_receipt_url(@entry)
+    own = response.body
+
+    [ other.blob_id, 0, "x", [ 1 ] ].each do |v|
+      get thumbnail_entry_receipt_url(@entry, v: v)
+      assert_equal own, response.body
+      get thumbnail_entry_receipt_url(@other, v: v)
+      assert_response :not_found
+    end
+  end
+
   test "the thumbnail's size can't be chosen from the URL" do
     attach_receipt(@entry)
 
@@ -286,7 +315,7 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
     attach_receipt(@entry)
     get entry_url(@entry)
     assert_select "a[href=?][data-turbo=false]", entry_receipt_path(@entry), "View receipt"
-    assert_select "a[href=?] img[src=?][alt=?]", entry_receipt_path(@entry), thumbnail_entry_receipt_path(@entry), "Receipt thumbnail"
+    assert_select "a[href=?] img[src=?][alt=?]", entry_receipt_path(@entry), thumbnail_entry_receipt_path(@entry, v: @entry.receipt.blob_id), "Receipt thumbnail"
     assert_select "a[href=?][data-turbo=false]", entry_receipt_path(@entry, download: 1), "Download"
 
     get entries_url
@@ -296,10 +325,15 @@ class ReceiptsControllerTest < ActionDispatch::IntegrationTest
 
     attach_receipt(@entry, "receipt.pdf")
     get entry_url(@entry)
-    assert_select "img[src=?]", thumbnail_entry_receipt_path(@entry), count: 0
+    assert_select "img[alt=?]", "Receipt thumbnail", count: 0
   end
 
   private
+    def thumbnail_address
+      get entry_url(@entry)
+      css_select("img[alt='Receipt thumbnail']").sole["src"]
+    end
+
     def damage(receipt, content)
       File.binwrite(receipt.service.path_for(receipt.key), content)
     end

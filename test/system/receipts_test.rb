@@ -35,6 +35,29 @@ class ReceiptsTest < ApplicationSystemTestCase
     assert_button "Attach receipt"
   end
 
+  test "a new receipt shows its own thumbnail without a reload" do
+    attach_receipt(entries(:groceries))
+    sign_in_through_form(users(:one))
+    visit entry_url(entries(:groceries))
+    assert_equal [ 180, 240 ], thumbnail_size
+
+    Tempfile.create([ "wide", ".jpg" ]) do |wide|
+      Vips::Image.black(480, 120).write_to_file(wide.path)
+      attach_file "File", wide.path
+      click_on "Replace receipt"
+      assert_text "Receipt attached."
+      assert_equal [ 240, 60 ], thumbnail_size
+    end
+
+    click_on "Remove receipt"
+    within("dialog[open]") { click_on "Delete" }
+    assert_text "Receipt removed."
+    attach_file "File", file_fixture("receipts/receipt.png")
+    click_on "Attach receipt"
+    assert_text "Receipt attached."
+    assert_equal [ 180, 240 ], thumbnail_size
+  end
+
   test "a file of the wrong type is explained on the entry page" do
     sign_in_through_form(users(:one))
     click_on "Entries"
@@ -67,4 +90,9 @@ class ReceiptsTest < ApplicationSystemTestCase
     assert_text "Receipt attached."
     assert_no_selector "#alert"
   end
+
+  private
+    def thumbnail_size
+      find("img[alt='Receipt thumbnail']").evaluate_script("this.decode().then(() => [ this.naturalWidth, this.naturalHeight ])")
+    end
 end
