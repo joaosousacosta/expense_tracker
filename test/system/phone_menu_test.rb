@@ -140,6 +140,12 @@ class PhoneMenuTest < ApplicationSystemTestCase
     assert_equal "ellipsis", email.style("text-overflow")["text-overflow"]
     assert email.evaluate_script("this.scrollWidth > this.clientWidth"), "the email isn't cut"
     assert_selector "#current_user_email[title='#{users(:one).email_address}']"
+
+    [ 1280, 1400, 1536 ].each do |width|
+      resize_to width
+      brand, first_link = find("nav span", exact_text: "Expense Tracker").rect, find("nav a", exact_text: "Dashboard").rect
+      assert_operator first_link.x - (brand.x + brand.width), :>=, 20, "the name touches the menu at #{width}px"
+    end
   end
 
   private
