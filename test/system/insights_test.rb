@@ -12,11 +12,11 @@ class InsightsTest < ApplicationSystemTestCase
     visit root_url(month: last_month.strftime("%Y-%m"))
     click_on "Insights"
     assert_selector "h1", text: "Insights"
-    assert_field "month", with: last_month.strftime("%Y-%m")
+    assert_selector "summary", text: last_month.strftime("%B %Y")
     assert_text "You spent 100.00 € in #{last_month.strftime("%B %Y")}."
     assert_text "60.00 € more (150%)"
 
-    execute_script("const f = document.querySelector('#month'); f.value = arguments[0]; f.dispatchEvent(new Event('change', { bubbles: true }))", (last_month << 1).strftime("%Y-%m"))
+    find("[aria-label='Previous month']").click
     assert_text "You spent 40.00 € in #{(last_month << 1).strftime("%B %Y")}."
   end
 end

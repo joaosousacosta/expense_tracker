@@ -1,5 +1,5 @@
 <%# The text of a hint, given as a list of <li>. Outside the <details> to take the page's whole width, so CSS shows it. %>
-<div id="hint_<%= about.parameterize(separator: "_") %>" class="hidden group-has-[details[open]]/hint:block @container mt-3 mb-4 rounded-xl border border-surface-300 bg-surface-100 px-5 pt-2 pb-3 text-ink-800">
+<div id="hint_<%= about.parameterize(separator: "_") %>" class="hidden group-has-[[data-hint-target][open]]/hint:block @container mt-3 mb-4 rounded-xl border border-surface-300 bg-surface-100 px-5 pt-2 pb-3 text-ink-800">
   <div class="flex min-h-11 items-center justify-between gap-4">
     <p class="text-lg font-semibold text-primary-900"><%= about %></p>
     <button type="button" data-action="hint#close" class="noscript:hidden min-h-11 text-ink-600 underline hover:no-underline cursor-pointer">Close</button>

@@ -55,7 +55,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     MALFORMED_MONTHS.each do |month|
       get root_url(month: month)
       assert_response :success, month.inspect
-      assert_select "input[type=month][value=?]", Date.current.strftime("%Y-%m")
+      assert_select "[data-controller=month-picker] summary", text: Date.current.strftime("%B %Y")
       assert_select "#dashboard_charts script", text: /Food/
       assert_select "#dashboard_charts script", text: /Last month only/, count: 0
     end
@@ -114,7 +114,6 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
       assert_select "input[type=hidden][name=month][value=?]", month
       assert_select "select#entry_category_id option", text: "Rent", count: 0
     end
-    assert_select "#month", count: 1
     assert_select "#budgets"
     assert_select "#dashboard_charts"
     assert_select "#flash"

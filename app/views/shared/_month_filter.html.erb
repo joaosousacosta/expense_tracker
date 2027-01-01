@@ -1,4 +1,36 @@
-<%= form_with url: url, method: :get, class: "flex items-center gap-2", data: { controller: "auto-submit" } do |form| %>
-  <%= form.month_field :month, value: month, data: { action: "change->auto-submit#submit" },
-        class: "rounded-md border border-surface-300 px-3 py-2 shadow-sm bg-white" %>
-<% end %>
+<%# The month on screen. No month means every month, which only a page that passes all: true offers. %>
+<% date = Date.strptime(month, "%Y-%m") if month %>
+<% year = (date || Date.current).year %>
+<% back, forward = [ "M10 3L5 8l5 5", "M6 3l5 5-5 5" ].map do |path|
+     tag.svg(tag.path(d: path), viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", aria: { hidden: true }, class: "size-4.5")
+   end %>
+<% round = "grid size-11 shrink-0 place-items-center rounded-full text-primary-700 hover:bg-surface-200 cursor-pointer" %>
+<% idle = "grid size-11 shrink-0 place-items-center text-primary-700 opacity-35" %>
+<% choice = "flex min-h-11 items-center justify-center font-medium hover:bg-surface-200 aria-[current=true]:bg-primary-700 aria-[current=true]:text-surface-50" %>
+
+<div role="group" aria-label="Month" data-controller="month-picker" data-month-picker-selected-value="<%= month %>" data-month-picker-year-value="<%= year %>"
+     data-action="focusout->month-picker#leave click@document->month-picker#clickOutside keydown.esc@document->month-picker#escape turbo:before-cache@document->month-picker#close"
+     class="relative flex w-64 items-center rounded-full border border-surface-300 bg-white shadow-sm">
+  <%= date ? link_to(back, "#{url}?month=#{date.prev_month.strftime("%Y-%m")}", aria: { label: "Previous month" }, class: round) : tag.span(back, class: idle) %>
+  <details data-month-picker-target="details" data-action="toggle->month-picker#reset" class="min-w-0 flex-1">
+    <summary class="flex min-h-11 items-center justify-center rounded-full list-none [&::-webkit-details-marker]:hidden font-medium whitespace-nowrap hover:bg-surface-200 cursor-pointer"><%= date ? date.strftime("%B %Y") : "All months" %></summary>
+    <div class="absolute inset-x-0 top-full z-20 mt-2 rounded-2xl border border-surface-200 bg-surface-50 p-3 shadow-dialog">
+      <div class="flex items-center justify-between">
+        <button type="button" aria-label="Previous year" data-action="month-picker#changeYear" data-month-picker-by-param="-1" class="<%= round %> noscript:invisible"><%= back %></button>
+        <strong data-month-picker-target="year" aria-live="polite" class="font-semibold text-primary-900"><%= year %></strong>
+        <button type="button" aria-label="Next year" data-action="month-picker#changeYear" data-month-picker-by-param="1" class="<%= round %> noscript:invisible"><%= forward %></button>
+      </div>
+      <div class="my-2 grid grid-cols-3 gap-1">
+        <% (1..12).each do |number| %>
+          <% value = format("%04d-%02d", year, number) %>
+          <%= link_to Date::ABBR_MONTHNAMES[number], "#{url}?month=#{value}", class: [ choice, "rounded-xl" ], data: { month_picker_target: "month" },
+                aria: { label: Date::MONTHNAMES[number], current: (true if value == month) } %>
+        <% end %>
+      </div>
+      <% if local_assigns[:all] %>
+        <%= link_to "All months", url, class: [ choice, "rounded-full border border-surface-300" ], aria: { current: (true unless month) } %>
+      <% end %>
+    </div>
+  </details>
+  <%= date ? link_to(forward, "#{url}?month=#{date.next_month.strftime("%Y-%m")}", aria: { label: "Next month" }, class: round) : tag.span(forward, class: idle) %>
+</div>

@@ -49,7 +49,7 @@ class InsightsControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "#comparison", text: /in November 2026/
     assert_select "#comparison", text: /same days/, count: 0
-    assert_select "input[type=month][value=?]", "2026-11"
+    assert_select "[data-controller=month-picker] summary", text: "November 2026"
   end
 
   test "says what is missing when there is not enough history" do
@@ -122,7 +122,7 @@ class InsightsControllerTest < ActionDispatch::IntegrationTest
     [ { month: "nonsense" }, { month: "99999-01" }, { month: [ "2026-11" ] }, { month: { a: "b" } }, { month: "0000-00" } ].each do |params|
       get insights_url(params)
       assert_response :success
-      assert_select "input[type=month][value=?]", "2026-12"
+      assert_select "[data-controller=month-picker] summary", text: "December 2026"
     end
   end
 

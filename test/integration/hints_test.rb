@@ -48,7 +48,7 @@ class HintsTest < ActionDispatch::IntegrationTest
   private
     def assert_hints(*topics)
       assert_response :success
-      assert_equal topics.map { |topic| "Help: #{topic}" }, css_select("details > summary").map { |button| button["aria-label"] }
+      assert_equal topics.map { |topic| "Help: #{topic}" }, css_select("[data-hint-target=details] > summary").map { |button| button["aria-label"] }
       assert_select "h1 details, h2 details", 0
 
       topics.each do |topic|

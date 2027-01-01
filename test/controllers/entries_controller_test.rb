@@ -114,7 +114,7 @@ class EntriesControllerTest < ActionDispatch::IntegrationTest
       assert_response :success, month.inspect
       assert_match "Paycheck", response.body
       assert_match "Groceries", response.body
-      assert_select "input[type=month]:not([value])"
+      assert_select "[data-controller=month-picker] summary", text: "All months"
       assert_select "a[href=?]", entries_path(format: :csv), text: "Export CSV"
 
       get entries_url(format: :json, month: month)
